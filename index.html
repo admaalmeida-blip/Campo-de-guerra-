@@ -200,6 +200,7 @@
   #exercise-library-modal{z-index:101}.day-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}.day-card{border:1px solid var(--borda);border-radius:16px;background:var(--campo);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}.day-card.empty{border-style:dashed;border-color:rgba(var(--acento),.6)}.day-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.day-card-head strong{font-size:16px}.day-card-head span{font-size:12px;color:var(--texto2)}.day-card select,.import-item select{width:100%;min-width:0}.day-card-pics{display:flex;gap:6px}.day-card-pics img{width:44px;height:44px;border-radius:10px;background:#0B0E13;object-fit:contain}
   .import-day{border:1px solid var(--borda);border-radius:16px;padding:14px;margin-bottom:14px}.import-label{font-size:12px;color:var(--texto2)}.import-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}.import-item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--borda);border-radius:14px;background:var(--campo);padding:10px}.import-item.none,.import-item.near{border-color:rgba(var(--acento),.6)}.import-item .library-exercise-icon{width:52px;height:52px}.import-item .library-exercise-icon img{width:100%;height:100%;object-fit:contain}.import-item-main strong{display:block;overflow-wrap:anywhere}.import-status{font-size:12px;color:var(--texto2)}.import-item.none .import-status,.import-item.near .import-status{color:var(--azul2);font-weight:700}.import-item-edit{grid-column:1/-1;display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px}.import-item-edit label{font-size:12px;color:var(--texto2);min-width:0}.import-item-edit input{width:100%;margin-top:4px}.import-item select{grid-column:1/-1}
   .check-line{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;margin:10px 0 14px;cursor:pointer;text-transform:none;letter-spacing:0}.check-line input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--azul2)}#ready-panel{margin-top:22px}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.cardio-btn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;text-align:left;border:1px dashed var(--borda);border-radius:14px;background:var(--campo);color:var(--texto);padding:12px 14px;font:inherit;font-size:14px;cursor:pointer}.cardio-btn.on{border-style:solid;border-color:rgba(var(--acento),.6)}.cardio-btn .ico{flex:0 0 auto;color:var(--azul2)}.cardio-btn small{display:block;color:var(--texto2);margin-top:2px}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -514,6 +515,11 @@
 
 <div class="modal" id="schedule-modal"><div class="modal-card"><div class="modal-head"><h2>AGENDA DE TREINO</h2><button class="icon-btn" onclick="closeModal('schedule-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="sub">Marque os dias em que você treina e escolha o treino de cada um. Os outros dias ficam como descanso.</p><div class="schedule-days" id="schedule-days"></div><div id="schedule-cards" class="day-cards"></div><div id="schedule-msg" class="msg" aria-live="polite"></div><button class="btn primary full" onclick="saveTrainingSchedule()">Salvar agenda</button></div></div>
 
+<div class="modal" id="cardio-modal"><div class="modal-card" style="max-width:520px"><div class="modal-head"><h2>CARDIO NO FIM</h2><button class="icon-btn" onclick="closeModal('cardio-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="sub" id="cardio-workout"></p>
+  <div class="field"><label>Incluir cardio</label><div class="seg" id="cardio-on" role="group" aria-label="Incluir cardio"></div></div>
+  <div id="cardio-fields"><div class="field"><label for="cardio-kind">Tipo</label><select id="cardio-kind"></select></div><div class="field"><label for="cardio-min">Tempo em minutos</label><input id="cardio-min" type="number" inputmode="numeric" min="1" max="240"></div><div class="field"><label>Intensidade</label><div class="seg" id="cardio-level" role="group" aria-label="Intensidade"></div><p class="sub" id="cardio-tip" style="margin:8px 0 0"></p></div></div>
+  <div id="cardio-msg" aria-live="polite"></div><button class="btn primary full" onclick="saveCardio()">Salvar cardio</button></div></div>
+
 <div class="modal" id="complete-profile-modal"><div class="modal-card" style="max-width:620px"><div class="modal-head"><h2>COMPLETAR PERFIL</h2></div><p class="sub">Para liberar os treinos certos para cada pessoa, complete esses dados uma única vez. Usuários novos normalmente já vêm com isso preenchido.</p><div class="profile-grid"><div class="field"><label>Nome</label><input id="complete-name" type="text" placeholder="Seu nome"></div><div class="field"><label>Sexo</label><select id="complete-sex"><option value="">Selecionar</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="outro">Outro / Prefiro não informar</option></select></div><div class="field"><label>Objetivo</label><select id="complete-goal"><option value="futebol">Futebol</option><option value="hipertrofia">Hipertrofia</option><option value="musculacao">Musculação geral</option><option value="emagrecimento">Emagrecimento / HIIT</option><option value="corrida">Corrida</option><option value="saude">Saúde / Condicionamento</option><option value="personalizado">Personalizado</option></select></div><div class="field"><label>Nível atual</label><select id="complete-level"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option><option value="avancado">Avançado</option></select></div><div class="field"><label>Altura (m)</label><input id="complete-height" type="number" step="0.01" placeholder="1.68"></div><div class="field"><label>Peso atual (kg)</label><input id="complete-weight" type="number" step="0.1" placeholder="88"></div></div><button class="btn primary full" onclick="saveCompleteProfile()">Salvar perfil e carregar treinos</button><div id="complete-profile-msg" class="auth-error"></div></div></div>
 
 <script type="module">
@@ -575,7 +581,7 @@ function saveWorkoutMedia(){
     if(!user||isOffline()||!('caches' in window)||navigator.connection?.saveData)return;
     try{
       const urls=new Set();
-      [...allWorkouts(),HOME_RESCUE_WORKOUT].forEach(w=>(w.exercises||[]).forEach(e=>{const x=catalogExerciseForValue(e);[x?.demo,x?.preview].forEach(u=>{if(u&&!/^https?:/i.test(u))urls.add(new URL(u,location.href).href)})}));
+      [...allWorkouts().map(withCardio),HOME_RESCUE_WORKOUT].forEach(w=>(w.exercises||[]).forEach(e=>{const x=catalogExerciseForValue(e);[x?.demo,x?.preview].forEach(u=>{if(u&&!/^https?:/i.test(u))urls.add(new URL(u,location.href).href)})}));
       const cache=await caches.open(MEDIA_CACHE),list=[...urls];
       const worker=async()=>{while(list.length&&!isOffline()){const u=list.shift();try{if(!await cache.match(u)){const r=await fetch(u);if(r.ok&&!await cache.match(u))await cache.put(u,r)}}catch(e){}}};
       await Promise.all([worker(),worker(),worker()]);
@@ -607,7 +613,7 @@ function formatRestSeconds(sec){
   return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }
 function normalizeRestValue(raw){ return formatRestSeconds(parseRestSeconds(raw)); }
-let user=null; let data={start:null,checkins:[],bestStreak:0,meals:[],dietPlan:[],dietChecks:[],weights:[],measures:[],sessions:[],customWorkouts:[],customExercises:[],dailyCommitments:[],goal:'',goalNote:'',level:'iniciante',name:'',sex:'',height:null,initialWeight:null,appearanceMode:'dark',colorTheme:'original',recoveryEmail:'',securityMotherHash:'',securityBirthHash:'',securityQuestionsConfigured:false,role:'user',blocked:false,blockedAt:null,trainingDays:[1,2,3,4,5],workoutSequence:[],weekPlan:{},hiddenWorkouts:[]};
+let user=null; let data={start:null,checkins:[],bestStreak:0,meals:[],dietPlan:[],dietChecks:[],weights:[],measures:[],sessions:[],customWorkouts:[],customExercises:[],dailyCommitments:[],goal:'',goalNote:'',level:'iniciante',name:'',sex:'',height:null,initialWeight:null,appearanceMode:'dark',colorTheme:'original',recoveryEmail:'',securityMotherHash:'',securityBirthHash:'',securityQuestionsConfigured:false,role:'user',blocked:false,blockedAt:null,trainingDays:[1,2,3,4,5],workoutSequence:[],weekPlan:{},hiddenWorkouts:[],workoutCardio:{}};
 let activeWorkout=null, timerInt=null, seconds=0, running=false, currentTab='progresso';
 let sessionFlow=null, restInt=null, restRemaining=60;
 let editingWorkoutId=null;
@@ -1148,8 +1154,8 @@ function renderWorkouts(){
   }
   const todayWorkout=getWorkoutForCalendarDate(new Date())||items[0];
   const featured=document.getElementById('featured-workout');
-  if(featured&&todayWorkout)featured.innerHTML=`<div class="card today-workout"><h2>${escapeHtml(todayWorkout.name)}</h2><p class="sub">${escapeHtml(todayWorkout.desc||'Treino recomendado para hoje.')}</p><div class="today-workout-meta"><span class="chip">${(todayWorkout.exercises||[]).length} ${(todayWorkout.exercises||[]).length===1?'exercício':'exercícios'}</span><span class="chip">nível ${escapeHtml(data.level||'iniciante')}</span><span class="chip">${escapeHtml(todayWorkout.type||'Treino')}</span></div><button class="btn primary start-main" onclick="askStartWorkout('${escapeAttr(todayWorkout.id)}')"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> INICIAR TREINO</button></div>`;
-  const cardHtml=w=>{const isCustom=isCustomWorkoutId(w.id);return `<div class="workout-card"><h3>${escapeHtml(w.name)}</h3><strong>${escapeHtml(w.type||'')}</strong><div class="workout-actions"><button class="btn primary" onclick="askStartWorkout('${escapeAttr(w.id)}')"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> Iniciar</button></div><p class="sub">${escapeHtml(w.desc||'Treino personalizado.')}</p><div class="chips"><span class="chip">${(w.exercises||[]).length} ${(w.exercises||[]).length===1?'exercício':'exercícios'}</span><span class="chip">${escapeHtml(w.met||5)} MET</span>${isCustom?'<span class="chip">personalizado</span>':'<span class="chip">treino pronto</span>'}</div><div class="workout-actions"><button class="btn" onclick="openWorkoutEditor('${escapeAttr(w.id)}')">Editar</button>${isCustom?`<button class="btn danger" onclick="deleteWorkout('${escapeAttr(w.id)}')">Excluir</button>`:`<button class="btn" onclick="hideReadyWorkout('${escapeAttr(w.id)}')">Tirar da lista</button>`}</div></div>`};
+  if(featured&&todayWorkout)featured.innerHTML=`<div class="card today-workout"><h2>${escapeHtml(todayWorkout.name)}</h2><p class="sub">${escapeHtml(todayWorkout.desc||'Treino recomendado para hoje.')}</p><div class="today-workout-meta"><span class="chip">${(todayWorkout.exercises||[]).length} ${(todayWorkout.exercises||[]).length===1?'exercício':'exercícios'}</span><span class="chip">nível ${escapeHtml(data.level||'iniciante')}</span><span class="chip">${escapeHtml(todayWorkout.type||'Treino')}</span>${cardioOf(todayWorkout.id)?`<span class="chip">Cardio ${escapeHtml(cardioLabel(cardioOf(todayWorkout.id)))}</span>`:''}</div><button class="btn primary start-main" onclick="askStartWorkout('${escapeAttr(todayWorkout.id)}')"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> INICIAR TREINO</button></div>`;
+  const cardHtml=w=>{const isCustom=isCustomWorkoutId(w.id);return `<div class="workout-card"><h3>${escapeHtml(w.name)}</h3><strong>${escapeHtml(w.type||'')}</strong><div class="workout-actions"><button class="btn primary" onclick="askStartWorkout('${escapeAttr(w.id)}')"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> Iniciar</button></div><p class="sub">${escapeHtml(w.desc||'Treino personalizado.')}</p><div class="chips"><span class="chip">${(w.exercises||[]).length} ${(w.exercises||[]).length===1?'exercício':'exercícios'}</span><span class="chip">${escapeHtml(w.met||5)} MET</span>${isCustom?'<span class="chip">personalizado</span>':'<span class="chip">treino pronto</span>'}</div><div class="workout-actions"><button class="btn" onclick="openWorkoutEditor('${escapeAttr(w.id)}')">Editar</button>${isCustom?`<button class="btn danger" onclick="deleteWorkout('${escapeAttr(w.id)}')">Excluir</button>`:`<button class="btn" onclick="hideReadyWorkout('${escapeAttr(w.id)}')">Tirar da lista</button>`}</div>${cardioButton(w)}</div>`};
   const mine=items.filter(w=>isCustomWorkoutId(w.id)),ready=items.filter(w=>!isCustomWorkoutId(w.id)),hidden=goalWorkouts().length-ready.length,panel=document.getElementById('ready-panel');
   document.getElementById('my-workouts').classList.remove('hidden');
   box.innerHTML=mine.length?mine.map(cardHtml).join(''):'<div class="card fullrow"><p class="sub" style="margin:0">Você ainda não tem treinos seus. Crie, importe ou edite um treino pronto.</p></div>';
@@ -1196,18 +1202,22 @@ function startWorkoutConfirmed(){
   document.getElementById('timer').textContent='00:00';
   document.getElementById('timer-btn').innerHTML=ico('play')+' Play';
   renderActiveExerciseDemo(null);
+  renderSessionExercises();
+  updateSessionProgress(); updateFlowCard(); openModal('workout-modal')
+}
+function renderSessionExercises(){
+  activeWorkout=withCardio(activeWorkout.base||activeWorkout);sessionFlow.flat=[];
   let ex=activeWorkout.exercises.map((e,i)=>{
-    let totalSets=Number(e[1])||1;
+    const isCardio=e[7]==='cardio';let totalSets=Number(e[1])||1;
     for(let j=0;j<totalSets;j++){sessionFlow.flat.push({exerciseIndex:i,setIndex:j,exercise:e});}
     const catalogItem=catalogExerciseForValue(e);
     let muscle=e[4]?`<br><strong>Músculo alvo:</strong> ${escapeHtml(e[4])}`:'';
     let rest=e[5]?`<br><strong>Descanso:</strong> ${escapeHtml(e[5])}`:'<br><strong>Descanso:</strong> 60s';
     let demo=catalogItem?.demo?'<span class="chip">Demonstração incluída</span>':'';
-    return `<div class="exercise" data-index="${i}"><div class="exercise-head"><h3>${i+1}. ${escapeHtml(e[0])}</h3><span class="exercise-status">Pendente</span></div><p class="sub"><strong>Séries:</strong> ${escapeHtml(e[1])} · <strong>Tempo/Reps:</strong> ${escapeHtml(e[2])}${muscle}${rest}<br><strong>Dica:</strong> ${escapeHtml(e[3]||'Execute com controle.')}</p>${demo?`<div class="chips">${demo}</div>`:''}<div class="sets">${Array.from({length:totalSets},(_,j)=>`<button class="set-dot" data-exercise="${i}" data-set="${j}" type="button" onclick="toggleSet(this)">Série ${j+1}</button>`).join('')}</div></div>`
+    return `<div class="exercise ${isCardio?'cardio-exercise':''}" data-index="${i}"><div class="exercise-head"><h3>${i+1}. ${escapeHtml(e[0])}</h3><span class="exercise-status">Pendente</span></div><p class="sub">${isCardio?`<strong>Tempo e intensidade:</strong> ${escapeHtml(e[2])}`:`<strong>Séries:</strong> ${escapeHtml(e[1])} · <strong>Tempo/Reps:</strong> ${escapeHtml(e[2])}${muscle}${rest}`}<br><strong>Dica:</strong> ${escapeHtml(e[3]||'Execute com controle.')}</p>${demo?`<div class="chips">${demo}</div>`:''}<div class="sets">${Array.from({length:totalSets},(_,j)=>`<button class="set-dot" data-exercise="${i}" data-set="${j}" type="button" onclick="toggleSet(this)">${isCardio?'Cardio feito':'Série '+(j+1)}</button>`).join('')}</div></div>`
   }).join('');
   document.getElementById('session-title').textContent=activeWorkout.name;
-  document.getElementById('session-exercises').innerHTML=ex;
-  updateSessionProgress(); updateFlowCard(); openModal('workout-modal')
+  document.getElementById('session-exercises').innerHTML=ex+(activeWorkout.isHomeRescue?'':cardioButton(activeWorkout));
 }
 function updateFlowCard(){
   if(!sessionFlow||!sessionFlow.flat.length)return;
@@ -1217,11 +1227,11 @@ function updateFlowCard(){
   if(!cur){title.textContent='Treino concluído';info.textContent='Todas as séries foram concluídas.';adv.disabled=true;rest.classList.add('hidden');renderActiveExerciseDemo(null);return;}
   let e=cur.exercise;
   let dot=document.querySelector(`#session-exercises .set-dot[data-exercise="${cur.exerciseIndex}"][data-set="${cur.setIndex}"]`); if(dot)dot.classList.add('current');
-  title.textContent=`${e[0]} — Série ${cur.setIndex+1}/${Number(e[1])||1}`;
-  info.innerHTML=`<strong>Repetições/tempo:</strong> ${escapeHtml(e[2]||'10 reps')}<br><strong>Dica:</strong> ${escapeHtml(e[3]||'Execute com controle.')}`;
+  const isCardio=e[7]==='cardio';title.textContent=isCardio?`Cardio: ${e[0]}`:`${e[0]} — Série ${cur.setIndex+1}/${Number(e[1])||1}`;
+  info.innerHTML=`<strong>${isCardio?'Tempo e intensidade':'Repetições/tempo'}:</strong> ${escapeHtml(e[2]||'10 reps')}<br><strong>Dica:</strong> ${escapeHtml(e[3]||'Execute com controle.')}`;
   renderActiveExerciseDemo(e);
   if(sessionFlow.resting){adv.disabled=false;adv.textContent='Descansando '+restRemaining+'s — tocar para pular descanso';rest.classList.remove('hidden');rest.textContent=restRemaining+'s';}
-  else{adv.disabled=false;adv.textContent=(sessionFlow.current===sessionFlow.flat.length-1)?'Concluir última série':'Avançar para próxima série';rest.classList.add('hidden');}
+  else{adv.disabled=false;adv.textContent=isCardio?'Concluir cardio':(sessionFlow.current===sessionFlow.flat.length-1)?'Concluir última série':'Avançar para próxima série';rest.classList.add('hidden');}
 }
 function markCurrentSetDone(){
   let cur=sessionFlow?.flat?.[sessionFlow.current]; if(!cur)return false;
@@ -1266,9 +1276,9 @@ async function saveFinishedWorkout(auto){
   if(!total){clearInterval(timerInt);clearInterval(restInt);running=false;restInt=null;renderActiveExerciseDemo(null);closeModal('workout-modal');return}
   if(!auto && done<total && !confirm(`Você concluiu ${done}/${total} séries. Finalizar mesmo assim?`))return;
   clearInterval(timerInt);clearInterval(restInt);running=false;restInt=null;let btn=document.getElementById('timer-btn');if(btn)btn.innerHTML=ico('play')+' Play';
-  let minutes=Math.max(1,Math.round(seconds/60));let weight=Number(latestWeightValue())||Number(data.initialWeight)||88;let kcal=Math.round(((activeWorkout.met||5)*3.5*weight/200)*minutes);let id=Date.now().toString();let completedExercises=[...document.querySelectorAll('#session-exercises .exercise.done')].length;let totalExercises=[...document.querySelectorAll('#session-exercises .exercise')].length;let session={id,date:today(),name:activeWorkout.name,minutes,setsDone:done,setsTotal:total,exercisesDone:completedExercises,exercisesTotal:totalExercises,kcal,autoFinished:auto,homeRescue:!!activeWorkout.isHomeRescue,createdAt:Date.now()};await setDoc(doc(db,'users',user.uid,'sessions',id),session);data.sessions.push(session);let checkKey=today();if(!data.checkins.find(x=>x.id===checkKey)){await setDoc(doc(db,'users',user.uid,'checkins',checkKey),{date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id,createdAt:serverTimestamp()});data.checkins.push({id:checkKey,date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id});let msg=document.getElementById('checkin-msg');if(msg)msg.textContent='Check-in automático: treino finalizado!'}await saveDailyCommitment(activeWorkout.isHomeRescue?'home_completed':'completed',{workoutId:activeWorkout.id,workoutName:activeWorkout.name,source:'treino_finalizado'});sessionFlow=null;renderActiveExerciseDemo(null);closeModal('workout-modal');alert(`${auto?'Treino finalizado automaticamente!':'Treino finalizado!'}\nTempo: ${minutes} min\nSéries: ${done}/${total}\nExercícios: ${completedExercises}/${totalExercises}\nCalorias estimadas: ${kcal} kcal\nCheck-in de hoje marcado automaticamente.${isOffline()?'\n\nSem internet: ficou salvo no aparelho e será enviado quando a conexão voltar.':''}`);renderAll()
+  let minutes=Math.max(1,Math.round(seconds/60));let weight=Number(latestWeightValue())||Number(data.initialWeight)||88;const cardio=activeWorkout.cardio&&document.querySelector('#session-exercises .cardio-exercise.done')?activeWorkout.cardio:null,cardioMin=cardio?Math.min(cardio.min,minutes):0;let kcal=Math.round(((activeWorkout.met||5)*(minutes-cardioMin)+(cardio?CARDIO_LEVELS[cardio.level].met:0)*cardioMin)*3.5*weight/200);let id=Date.now().toString();let completedExercises=[...document.querySelectorAll('#session-exercises .exercise.done')].length;let totalExercises=[...document.querySelectorAll('#session-exercises .exercise')].length;let session={id,date:today(),name:activeWorkout.name,minutes,setsDone:done,setsTotal:total,exercisesDone:completedExercises,exercisesTotal:totalExercises,kcal,autoFinished:auto,homeRescue:!!activeWorkout.isHomeRescue,cardio:cardio?cardioLabel(cardio):'',createdAt:Date.now()};await setDoc(doc(db,'users',user.uid,'sessions',id),session);data.sessions.push(session);let checkKey=today();if(!data.checkins.find(x=>x.id===checkKey)){await setDoc(doc(db,'users',user.uid,'checkins',checkKey),{date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id,createdAt:serverTimestamp()});data.checkins.push({id:checkKey,date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id});let msg=document.getElementById('checkin-msg');if(msg)msg.textContent='Check-in automático: treino finalizado!'}await saveDailyCommitment(activeWorkout.isHomeRescue?'home_completed':'completed',{workoutId:activeWorkout.id,workoutName:activeWorkout.name,source:'treino_finalizado'});sessionFlow=null;renderActiveExerciseDemo(null);closeModal('workout-modal');alert(`${auto?'Treino finalizado automaticamente!':'Treino finalizado!'}\nTempo: ${minutes} min\nSéries: ${done}/${total}\nExercícios: ${completedExercises}/${totalExercises}\nCalorias estimadas: ${kcal} kcal\nCheck-in de hoje marcado automaticamente.${isOffline()?'\n\nSem internet: ficou salvo no aparelho e será enviado quando a conexão voltar.':''}`);renderAll()
 }
-function renderSessions(){let list=[...data.sessions].sort((a,b)=>b.id.localeCompare(a.id));document.getElementById('session-list').innerHTML=list.length?list.map(s=>`<div class="item"><div><div class="item-title">${escapeHtml(brDate(s.date))} · ${escapeHtml(s.name)}</div><div class="chips"><span class="chip">${escapeHtml(s.minutes)} min</span><span class="chip">${escapeHtml(s.setsDone)}/${escapeHtml(s.setsTotal)} séries</span><span class="chip">${escapeHtml(s.exercisesDone||0)}/${escapeHtml(s.exercisesTotal||0)} exercícios</span><span class="chip">${escapeHtml(s.kcal)} kcal estimadas</span></div></div></div>`).join(''):'<p class="sub">Nenhum treino finalizado ainda.</p>'}
+function renderSessions(){let list=[...data.sessions].sort((a,b)=>b.id.localeCompare(a.id));document.getElementById('session-list').innerHTML=list.length?list.map(s=>`<div class="item"><div><div class="item-title">${escapeHtml(brDate(s.date))} · ${escapeHtml(s.name)}</div><div class="chips"><span class="chip">${escapeHtml(s.minutes)} min</span><span class="chip">${escapeHtml(s.setsDone)}/${escapeHtml(s.setsTotal)} séries</span><span class="chip">${escapeHtml(s.exercisesDone||0)}/${escapeHtml(s.exercisesTotal||0)} exercícios</span>${s.cardio?`<span class="chip">Cardio ${escapeHtml(s.cardio)}</span>`:''}<span class="chip">${escapeHtml(s.kcal)} kcal estimadas</span></div></div></div>`).join(''):'<p class="sub">Nenhum treino finalizado ainda.</p>'}
 function openWorkoutEditor(id=null){
   editingWorkoutId = id || null;
   const w = id ? allWorkouts().find(x=>x.id===id) : null;
@@ -1554,7 +1564,7 @@ async function saveCustomWorkout(){
     if(idx>=0) data.customWorkouts[idx]=w; else data.customWorkouts.push(w);
     if(fromReady){
       const swap=x=>String(x)===String(fromReady)?id:x;
-      await saveProfileFields({hiddenWorkouts:[...new Set([...(data.hiddenWorkouts||[]),fromReady])],weekPlan:fullWeekPlan(Object.fromEntries(Object.entries(data.weekPlan||{}).map(([d,x])=>[d,swap(x)]))),workoutSequence:(data.workoutSequence||[]).map(swap)});
+      await saveProfileFields({hiddenWorkouts:[...new Set([...(data.hiddenWorkouts||[]),fromReady])],weekPlan:fullWeekPlan(Object.fromEntries(Object.entries(data.weekPlan||{}).map(([d,x])=>[d,swap(x)]))),workoutSequence:(data.workoutSequence||[]).map(swap),...(cardioOf(fromReady)?{workoutCardio:{...data.workoutCardio,[id]:cardioOf(fromReady)}}:{})});
     }
     editingWorkoutId=null;
     closeModal('editor-modal');
@@ -1824,6 +1834,59 @@ async function saveTrainingSchedule(){
     buildCalendar();renderWorkouts();renderDailyForgeStatus();
   }catch(e){fail('Não consegui salvar: '+friendly(e.code||e.message))}
 }
+
+/* ---------- cardio no fim do treino ---------- */
+const CARDIO_KINDS=['running','walking','treadmill-incline-walk','cycling','elliptical','stair-climber','rowing','jump-rope','assault-bike','skierg'];
+const CARDIO_LEVELS={leve:{label:'Leve',met:4,tip:'Ritmo confortável: dá para conversar sem perder o fôlego.'},moderada:{label:'Moderada',met:6.5,tip:'Ritmo firme: dá para falar só frases curtas.'},intensa:{label:'Intensa',met:9,tip:'Ritmo forte: quase não dá para falar. Diminua se passar mal.'}};
+let cardioDraft=null;
+function cardioOf(id){const c=data.workoutCardio?.[id];return c?.on&&CARDIO_LEVELS[c.level]&&Number(c.min)>0?c:null}
+const cardioName=c=>getCatalogExercise(c.kind)?.name||'Cardio livre';
+const cardioLabel=c=>`${c.min} min, ${CARDIO_LEVELS[c.level].label.toLowerCase()}`;
+function withCardio(w){
+  const c=cardioOf(w.id);if(!c||w.isHomeRescue)return {...w,base:w,cardio:null};
+  return {...w,base:w,cardio:c,exercises:[...(w.exercises||[]),[cardioName(c),'1',cardioLabel(c),CARDIO_LEVELS[c.level].tip,'','',c.kind||'','cardio']]};
+}
+function cardioButton(w){
+  const c=cardioOf(w.id);
+  return `<button type="button" class="cardio-btn ${c?'on':''}" onclick="openCardio('${escapeAttr(w.id)}')">${ico(c?'check':'plus')}<span><strong>${c?`Cardio: ${escapeHtml(cardioName(c))}`:'Incluir cardio no fim'}</strong>${c?`<small>${escapeHtml(cardioLabel(c))}</small>`:''}</span></button>`;
+}
+function openCardio(id){
+  const saved=data.workoutCardio?.[id]||{};
+  cardioDraft={id,on:true,kind:saved.kind??'running',min:saved.min||40,level:CARDIO_LEVELS[saved.level]?saved.level:'moderada'};
+  document.getElementById('cardio-workout').textContent=allWorkouts().find(w=>String(w.id)===String(id))?.name||'';
+  document.getElementById('cardio-kind').innerHTML=CARDIO_KINDS.map(k=>getCatalogExercise(k)).filter(Boolean).map(x=>`<option value="${escapeAttr(x.id)}">${escapeHtml(x.name)}</option>`).join('')+'<option value="">Livre, escolho na hora</option>';
+  document.getElementById('cardio-kind').value=cardioDraft.kind;document.getElementById('cardio-min').value=cardioDraft.min;document.getElementById('cardio-msg').textContent='';
+  renderCardioForm();openModal('cardio-modal');
+}
+function renderCardioForm(){
+  const seg=(k,opts)=>opts.map(([v,l])=>`<button type="button" class="day-toggle ${cardioDraft[k]===v?'active':''}" aria-pressed="${cardioDraft[k]===v}" onclick="setCardio('${k}',${typeof v==='boolean'?v:`'${v}'`})">${l}</button>`).join('');
+  document.getElementById('cardio-on').innerHTML=seg('on',[[true,'Sim'],[false,'Não']]);
+  document.getElementById('cardio-level').innerHTML=seg('level',Object.entries(CARDIO_LEVELS).map(([k,v])=>[k,v.label]));
+  document.getElementById('cardio-tip').textContent=CARDIO_LEVELS[cardioDraft.level].tip;
+  document.getElementById('cardio-fields').classList.toggle('hidden',!cardioDraft.on);
+}
+function setCardio(k,v){cardioDraft[k]=v;renderCardioForm()}
+async function saveCardio(){
+  const msg=document.getElementById('cardio-msg'),min=Math.round(num('cardio-min'));msg.textContent='';
+  if(cardioDraft.on&&(min<1||min>240)){msg.className='auth-error';msg.textContent='Coloque um tempo entre 1 e 240 minutos.';return}
+  try{
+    const {id,on,level}=cardioDraft,old=data.workoutCardio?.[id];
+    await saveProfileFields({workoutCardio:{...(data.workoutCardio||{}),[id]:{on,level,kind:val('cardio-kind'),min:on?min:(old?.min||40)}}});
+    closeModal('cardio-modal');renderWorkouts();refreshSessionCardio(id);saveWorkoutMedia();
+  }catch(e){msg.className='auth-error';msg.textContent='Não consegui salvar: '+friendly(e.code||e.message)}
+}
+/* Mudar o cardio no meio do treino mantém as séries já marcadas. */
+function refreshSessionCardio(id){
+  if(!sessionFlow||!document.getElementById('workout-modal').classList.contains('active')||String(activeWorkout?.id)!==String(id))return;
+  const key=d=>d.dataset.exercise+'-'+d.dataset.set,all=()=>[...document.querySelectorAll('#session-exercises .set-dot')];
+  const done=new Set(all().filter(d=>d.classList.contains('done')&&!d.closest('.cardio-exercise')).map(key));
+  renderSessionExercises();
+  all().forEach(d=>d.classList.toggle('done',done.has(key(d))));
+  document.querySelectorAll('#session-exercises .exercise').forEach(x=>{const dots=[...x.querySelectorAll('.set-dot')],n=dots.filter(d=>d.classList.contains('done')).length;x.classList.toggle('done',n===dots.length);x.querySelector('.exercise-status').textContent=n===dots.length?'Exercício concluído':n?'Em andamento':'Pendente'});
+  if(sessionFlow.current>=sessionFlow.flat.length){clearInterval(restInt);restInt=null;sessionFlow.resting=false;sessionFlow.current=sessionFlow.flat.length-1}
+  updateSessionProgress();updateFlowCard();
+}
+Object.assign(window,{openCardio,setCardio,saveCardio});
 
 /* ---------- lista: meus treinos e treinos prontos ---------- */
 function goalWorkouts(){return workoutLibrary[goalKey()]||[]}
