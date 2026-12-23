@@ -1,4 +1,4 @@
-const CACHE_NAME = "forja-v13-1";
+const CACHE_NAME = "forja-v13-2";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -1480,7 +1480,7 @@ async function loadAdminProfiles(){
     usersSnap.docs.forEach(userDoc=>{
       const root=userDoc.data()||{};
       if(root.name || root.email || root.goal || root.uid){
-        profileMap.set(userDoc.id,{uid:userDoc.id,...root,_source:'users/{uid}'});
+        profileMap.set(userDoc.id,{...root,uid:userDoc.id,_source:'users/{uid}'});
       }
     });
 
@@ -1530,7 +1530,7 @@ async function loadAdminProfiles(){
     box.innerHTML=`<div class="admin-row admin-head"><div>Nome</div><div>E-mail</div><div>Objetivo</div><div>Status</div><div>Ação</div></div>`+rows.map(r=>{
       const current=user&&r.uid===user.uid;
       const status=r.blocked?'<span class="status-block">Bloqueado</span>':'<span class="status-ok">Ativo</span>';
-      const btn=current?'<span class="chip">Você</span>':`<button class="btn small ${r.blocked?'primary':'danger'}" onclick="toggleUserAccess('${r.uid}',${r.blocked?'false':'true'})">${r.blocked?'Ativar acesso':'Bloquear acesso'}</button>`;
+      const btn=current?'<span class="chip">Você</span>':`<button class="btn small ${r.blocked?'primary':'danger'}" onclick="toggleUserAccess('${escapeAttr(r.uid)}',${r.blocked?'false':'true'})">${r.blocked?'Ativar acesso':'Bloquear acesso'}</button>`;
       return `<div class="admin-row"><div><strong>${escapeHtml(r.name)}</strong></div><div>${escapeHtml(r.email||'Sem e-mail')}</div><div>${escapeHtml(getGoalLabel(r.goal))}${r.level?`<br><span class="chip">${escapeHtml(r.level)}</span>`:''}</div><div>${status}</div><div>${btn}</div></div>`;
     }).join('');
   }catch(e){
