@@ -1,8 +1,9 @@
-const CACHE_NAME = "forja-v13-2";
+const CACHE_NAME = "forja-v14-0";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./exercicios.json",
   "./icon-192.png",
   "./icon-512.png",
   "./assets/exercises/bench-press.webp",

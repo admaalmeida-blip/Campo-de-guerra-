@@ -176,6 +176,16 @@
   .days-grid,.schedule-days{grid-template-columns:repeat(7,minmax(0,1fr))}.day-cell{aspect-ratio:auto;min-width:0}
   .section-title{font-weight:400}body.mode-light,body.color-light{--warn:#A86A00}
   @media(max-width:720px){.days-grid{gap:4px}.day-cell{padding:6px 2px}.day-cell .day-workout{font-size:8.5px;overflow-wrap:anywhere}.schedule-days{gap:5px}.day-toggle{padding:11px 0;font-size:12px}}
+  /* v14 — biblioteca de exercícios */
+  .group-filter{display:flex;gap:7px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.group-filter::-webkit-scrollbar{display:none}
+  .group-chip{flex:0 0 auto;min-height:40px;border:1px solid var(--borda);background:var(--card);color:var(--texto2);border-radius:999px;padding:0 15px;font-weight:800;font-size:13px;cursor:pointer}.group-chip.active{background:var(--azul2);border-color:var(--azul2);color:#fff}
+  #tab-exercicios .library-exercise-card,#exercise-library-modal .library-exercise-card{grid-template-columns:64px minmax(0,1fr) auto;content-visibility:auto;contain-intrinsic-size:auto 92px}#tab-exercicios .library-exercise-icon,#exercise-library-modal .library-exercise-icon{width:64px;height:64px;font-size:24px}
+  .exercise-detail-media{border:1px solid var(--borda);border-radius:16px;overflow:hidden;background:#0B0E13}.exercise-detail-media img{display:block;width:100%;max-height:320px;object-fit:contain}
+  .exercise-facts{margin:14px 0 0}.exercise-facts div{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--borda);font-size:14px}.exercise-facts dt{color:var(--texto2)}.exercise-facts dd{font-weight:700}.exercise-credit{font-size:11px;color:var(--texto2);margin-bottom:14px}
+  .muscle-summary:not(:empty){border:1px solid var(--borda);border-radius:14px;background:var(--campo);padding:14px;margin-top:4px}.muscle-summary h3{font-size:14px;margin-bottom:8px}.muscle-row{display:grid;grid-template-columns:96px 1fr 68px;gap:10px;align-items:center;font-size:13px;padding:4px 0}.muscle-row strong{text-align:right;font-size:12px}.muscle-bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.muscle-bar i{display:block;height:100%;background:var(--azul2);border-radius:99px}
+  .library-exercise-icon,.row-thumb{background:#0B0E13}.row-thumb{width:52px;height:52px;border-radius:12px;border:1px solid var(--borda);object-fit:contain;flex:0 0 auto}.exercise-row-head h3{flex:1}
+  .exercise-demo-stage{background:#0B0E13}.exercise-demo-media{padding:34px 0 6px}#tab-configuracoes a{color:var(--azul2);font-weight:700}
+  .library-exercise-name,.library-exercise-meta{display:block}.muscle-row{grid-template-columns:92px 1fr 64px}.muscle-bar{display:flex}.muscle-bar i{border-radius:0}.muscle-bar i.aux{opacity:.38}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -343,9 +353,17 @@
     <div class="grid2" id="workout-list"></div>
   </section>
 
+  <section id="tab-exercicios" class="tab-content">
+    <div class="screen-heading"><div><div class="screen-eyebrow">Biblioteca</div><h1>EXERCÍCIOS</h1><p class="sub">Toque em um exercício para ver a demonstração e os músculos.</p></div><button class="btn primary" onclick="openExerciseForm()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Novo</button></div>
+    <input id="exercise-page-search" class="library-search" type="search" placeholder="Pesquisar exercício, músculo ou equipamento" oninput="renderExercisePage()" autocomplete="off" aria-label="Pesquisar exercício">
+    <div id="exercise-page-groups" class="group-filter" role="group" aria-label="Filtrar por grupo muscular"></div>
+    <p id="exercise-page-count" class="sub" style="margin:4px 0 12px" aria-live="polite"></p>
+    <div id="exercise-page-list" class="exercise-library-results"></div>
+  </section>
+
   <section id="tab-objetivo" class="tab-content"><div class="screen-heading"><div><div class="screen-eyebrow">Seu compromisso</div><h1 id="objective-title">OBJETIVO</h1><p class="sub">A meta define sua jornada. A disciplina define o resultado.</p></div><button class="btn primary" onclick="openGoalModal()">Alterar objetivo</button></div><div id="objective-content"></div><div class="section-title">HISTÓRICO DA FORJA</div><div id="daily-forge-history" class="daily-history"></div></section>
 
-  <section id="tab-configuracoes" class="tab-content"><div class="section-title">CONFIGURAÇÕES</div><div class="grid2"><div class="card"><h2><span>REDEFINIR SENHA</span></h2><div class="field"><label>E-mail</label><input id="reset-email" type="email"></div><div class="field"><label>Senha atual</label><div class="password-wrap"><input id="reset-current" type="password" autocomplete="current-password"><button class="toggle-pass" type="button" onclick="togglePassword('reset-current', this)" aria-label="Mostrar ou ocultar senha atual"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div><div class="field"><label>Nova senha</label><div class="password-wrap"><input id="reset-new" type="password" autocomplete="new-password"><button class="toggle-pass" type="button" onclick="togglePassword('reset-new', this)" aria-label="Mostrar ou ocultar nova senha"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div><button class="btn primary" onclick="changePassword()">Salvar nova senha</button><div id="reset-msg"></div></div><div class="card"><h2><span>RECUPERAÇÃO ALTERNATIVA</span></h2><p class="sub">Use para deixar dados de verificação salvos. A recuperação principal continua sendo por e-mail do Firebase; estas respostas ficam como apoio de segurança e são salvas protegidas.</p><div class="field"><label>E-mail alternativo</label><input id="recovery-email" type="email" placeholder="exemplo@gmail.com"></div><div class="field"><label>Nome completo da mãe</label><div class="password-wrap"><input id="security-mother" type="password" autocomplete="off" placeholder="Digite para salvar/atualizar"><button class="toggle-pass" type="button" onclick="togglePassword('security-mother', this)"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div><div class="field"><label>Data de nascimento</label><input id="security-birth" type="date"></div><button class="btn primary" onclick="saveRecoveryOptions()">Salvar recuperação alternativa</button><p class="sub" id="security-status" style="margin-top:10px">Status: não configurado</p><div id="recovery-msg"></div></div><div class="card"><h2><span>PERFIL FÍSICO</span></h2><p class="sub">A altura fica salva no perfil. O peso atual vem automaticamente do último peso salvo na aba Peso.</p><div class="field"><label>Altura (m)</label><input id="settings-height" type="number" step="0.01" placeholder="1.68"></div><div class="field"><label>Peso atual</label><input id="settings-current-weight" type="text" readonly></div><button class="btn primary" onclick="savePhysicalProfile()">Salvar altura</button><div id="physical-msg"></div></div><div class="card"><h2><span>OBJETIVO</span></h2><p class="sub">Você pode trocar o objetivo sem apagar histórico de treinos, peso, refeições ou medidas anteriores.</p><button class="btn primary" onclick="openGoalModal()">Alterar objetivo</button><p class="sub" style="margin-top:10px">Os treinos prontos serão atualizados conforme o novo objetivo. Seus treinos personalizados continuam salvos.</p></div><div class="card"><h2><span>APARÊNCIA</span></h2><div class="field"><label>Modo</label><select id="appearance-mode"><option value="dark">Tema escuro</option><option value="light">Tema claro</option></select></div><div class="field"><label>Jogo de cores</label><select id="color-theme"><option value="original">Original — Brasa e carvão</option><option value="green">Verde e preto</option><option value="pink">Rosa e preto</option><option value="dark">Escuro neutro</option><option value="light">Claro azul</option></select></div><button class="btn primary" onclick="saveAppearance()">Salvar aparência</button><div id="appearance-msg"></div></div><div class="card"><h2><span>APP</span></h2><p class="sub">Dados sincronizados no Firebase por usuário.</p><button class="btn danger" onclick="logout()">Sair da conta</button></div></div></section>
+  <section id="tab-configuracoes" class="tab-content"><div class="section-title">CONFIGURAÇÕES</div><div class="grid2"><div class="card"><h2><span>REDEFINIR SENHA</span></h2><div class="field"><label>E-mail</label><input id="reset-email" type="email"></div><div class="field"><label>Senha atual</label><div class="password-wrap"><input id="reset-current" type="password" autocomplete="current-password"><button class="toggle-pass" type="button" onclick="togglePassword('reset-current', this)" aria-label="Mostrar ou ocultar senha atual"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div><div class="field"><label>Nova senha</label><div class="password-wrap"><input id="reset-new" type="password" autocomplete="new-password"><button class="toggle-pass" type="button" onclick="togglePassword('reset-new', this)" aria-label="Mostrar ou ocultar nova senha"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div><button class="btn primary" onclick="changePassword()">Salvar nova senha</button><div id="reset-msg"></div></div><div class="card"><h2><span>RECUPERAÇÃO ALTERNATIVA</span></h2><p class="sub">Use para deixar dados de verificação salvos. A recuperação principal continua sendo por e-mail do Firebase; estas respostas ficam como apoio de segurança e são salvas protegidas.</p><div class="field"><label>E-mail alternativo</label><input id="recovery-email" type="email" placeholder="exemplo@gmail.com"></div><div class="field"><label>Nome completo da mãe</label><div class="password-wrap"><input id="security-mother" type="password" autocomplete="off" placeholder="Digite para salvar/atualizar"><button class="toggle-pass" type="button" onclick="togglePassword('security-mother', this)"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div><div class="field"><label>Data de nascimento</label><input id="security-birth" type="date"></div><button class="btn primary" onclick="saveRecoveryOptions()">Salvar recuperação alternativa</button><p class="sub" id="security-status" style="margin-top:10px">Status: não configurado</p><div id="recovery-msg"></div></div><div class="card"><h2><span>PERFIL FÍSICO</span></h2><p class="sub">A altura fica salva no perfil. O peso atual vem automaticamente do último peso salvo na aba Peso.</p><div class="field"><label>Altura (m)</label><input id="settings-height" type="number" step="0.01" placeholder="1.68"></div><div class="field"><label>Peso atual</label><input id="settings-current-weight" type="text" readonly></div><button class="btn primary" onclick="savePhysicalProfile()">Salvar altura</button><div id="physical-msg"></div></div><div class="card"><h2><span>OBJETIVO</span></h2><p class="sub">Você pode trocar o objetivo sem apagar histórico de treinos, peso, refeições ou medidas anteriores.</p><button class="btn primary" onclick="openGoalModal()">Alterar objetivo</button><p class="sub" style="margin-top:10px">Os treinos prontos serão atualizados conforme o novo objetivo. Seus treinos personalizados continuam salvos.</p></div><div class="card"><h2><span>APARÊNCIA</span></h2><div class="field"><label>Modo</label><select id="appearance-mode"><option value="dark">Tema escuro</option><option value="light">Tema claro</option></select></div><div class="field"><label>Jogo de cores</label><select id="color-theme"><option value="original">Original — Brasa e carvão</option><option value="green">Verde e preto</option><option value="pink">Rosa e preto</option><option value="dark">Escuro neutro</option><option value="light">Claro azul</option></select></div><button class="btn primary" onclick="saveAppearance()">Salvar aparência</button><div id="appearance-msg"></div></div><div class="card"><h2>CRÉDITOS</h2><p class="sub">Desenhos dos exercícios: <a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noopener">Workout Guide</a>, de <a href="https://bryllim.com" target="_blank" rel="noopener">Bryl Lim</a>, em parte derivados de <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>. Licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p><p class="sub">Alterações: quadros redimensionados, clareados e transformados em animação. As versões adaptadas seguem a mesma licença. As animações de futebol e parte das de mobilidade são da própria FORJA.</p></div><div class="card"><h2><span>APP</span></h2><p class="sub">Dados sincronizados no Firebase por usuário.</p><button class="btn danger" onclick="logout()">Sair da conta</button></div></div></section>
 
   <section id="tab-admin" class="tab-content"><div class="section-title">PAINEL DO ADMINISTRADOR</div><div class="card"><h2><span>PERFIS DO SISTEMA</span></h2><p class="sub">Veja os usuários cadastrados, o objetivo escolhido e bloqueie/ative o acesso ao app. O bloqueio é aplicado dentro do sistema.</p><div id="admin-diagnostic" class="sub" style="border:1px solid var(--borda);border-radius:12px;padding:10px;margin:10px 0;background:#080B0F"></div><div class="workout-actions" style="margin:10px 0 0"><button class="btn primary" onclick="loadAdminProfiles()">Atualizar lista</button><button class="btn" onclick="exportFullBackup()"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> Exportar tudo</button><button class="btn" onclick="exportDatabaseStructure()"><svg class="ico" aria-hidden="true"><use href="#i-chart"></use></svg> Exportar estrutura</button><label class="btn" style="cursor:pointer"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Importar backup<input id="backup-file-input" type="file" accept="application/json,.json" style="display:none" onchange="importFullBackup(event)"></label></div><div id="admin-msg" class="sub" style="margin-top:10px"></div><div id="admin-users" style="margin-top:14px"></div></div><div class="card"><h2><span>IMPORTANTE</span></h2><p class="sub">Para o painel conseguir listar todos os perfis, suas regras do Firestore precisam permitir leitura/escrita administrativa para o e-mail adm_aalmeida@outlook.com. Se a lista der erro de permissão, ajuste as regras do Firebase.</p></div></section>
 
@@ -366,6 +384,7 @@
     <button class="link nav-target" data-tab="peso" onclick="switchTab('peso');closeDrawer()"><span class="menu-icon"><svg aria-hidden="true"><use href="#i-weight"></use></svg></span><span class="drawer-link-text">Peso</span></button>
     <button class="link nav-target" data-tab="medidas" onclick="switchTab('medidas');closeDrawer()"><span class="menu-icon"><svg aria-hidden="true"><use href="#i-ruler"></use></svg></span><span class="drawer-link-text">Medidas</span></button>
     <button class="link nav-target" data-tab="diario" onclick="switchTab('diario');closeDrawer()"><span class="menu-icon"><svg aria-hidden="true"><use href="#i-dumbbell"></use></svg></span><span class="drawer-link-text">Histórico de treinos</span></button>
+    <button class="link nav-target" data-tab="exercicios" onclick="switchTab('exercicios');closeDrawer()"><span class="menu-icon"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="drawer-link-text">Exercícios</span></button>
     <button class="link nav-target" data-tab="situacao" onclick="switchTab('situacao');closeDrawer()"><span class="menu-icon"><svg aria-hidden="true"><use href="#i-chart"></use></svg></span><span class="drawer-link-text">Situação atual</span></button>
     <button class="link nav-target" data-tab="objetivo" onclick="switchTab('objetivo');closeDrawer()"><span class="menu-icon"><svg aria-hidden="true"><use href="#i-target"></use></svg></span><span class="drawer-link-text">Objetivo</span></button>
   </div>
@@ -420,6 +439,7 @@
     <div class="section-title" style="margin-top:18px">EXERCÍCIOS DO TREINO</div>
     <div class="exercise-library-intro"><div><strong>Escolha um exercício da biblioteca</strong><p>O app preenche músculo, séries, repetições, descanso, dica e a demonstração automaticamente.</p></div><button class="btn primary" type="button" onclick="openExerciseLibrary()">Buscar exercício</button></div>
     <div id="custom-exercise-rows"></div>
+    <div id="editor-muscles" class="muscle-summary" aria-live="polite"></div>
     <div class="workout-actions" style="margin-top:10px">
       <button class="btn" type="button" onclick="addCustomExerciseRow()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Adicionar exercício</button>
       <button class="btn" type="button" onclick="fillWorkoutExample()"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg> Preencher exemplo</button>
@@ -428,10 +448,22 @@
   </div>
 </div>
 
+<div class="modal" id="exercise-detail-modal" role="dialog" aria-modal="true" aria-labelledby="exercise-detail-title"><div class="modal-card" style="max-width:560px"><div class="modal-head"><h2 id="exercise-detail-title"></h2><button class="icon-btn" onclick="closeModal('exercise-detail-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><div id="exercise-detail-body"></div></div></div>
+
+<div class="modal" id="exercise-form-modal" role="dialog" aria-modal="true" aria-labelledby="exercise-form-title"><div class="modal-card" style="max-width:560px"><div class="modal-head"><h2 id="exercise-form-title">NOVO EXERCÍCIO</h2><button class="icon-btn" onclick="closeModal('exercise-form-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+  <div class="field"><label for="cex-name">Nome</label><input id="cex-name" maxlength="80" placeholder="Ex.: Supino com pegada fechada"></div>
+  <div class="field"><label for="cex-group">Grupo muscular</label><select id="cex-group"></select></div>
+  <div class="field"><label for="cex-muscle">Músculos trabalhados</label><input id="cex-muscle" maxlength="120" placeholder="Ex.: Tríceps, Peitoral"></div>
+  <div class="field"><label for="cex-equipment">Equipamento</label><input id="cex-equipment" maxlength="80" placeholder="Ex.: Barra e banco"></div>
+  <div class="grid3"><div class="field"><label for="cex-series">Séries</label><input id="cex-series" type="number" min="1" max="20" placeholder="3"></div><div class="field"><label for="cex-reps">Repetições / tempo</label><input id="cex-reps" maxlength="30" placeholder="10–12 reps"></div><div class="field"><label for="cex-rest">Descanso (segundos)</label><input id="cex-rest" type="number" min="5" max="900" placeholder="60"></div></div>
+  <div class="field"><label for="cex-tip">Como executar</label><textarea id="cex-tip" maxlength="600" placeholder="Escreva a execução com suas palavras"></textarea></div>
+  <div class="field"><label for="cex-demo">Link de um GIF ou imagem (opcional)</label><input id="cex-demo" type="url" placeholder="https://..."></div>
+  <div id="cex-msg" aria-live="polite"></div><button class="btn primary full" onclick="saveCustomExercise()">Salvar exercício</button></div></div>
+
 <div class="modal" id="exercise-library-modal">
   <div class="modal-card" style="max-width:650px">
     <div class="modal-head"><div><div class="tag">BIBLIOTECA</div><h2>ESCOLHER EXERCÍCIO</h2></div><button class="icon-btn" onclick="closeExerciseLibrary()" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
-    <p class="sub" style="margin-top:0">Começamos com três exercícios. A biblioteca será ampliada depois que este fluxo estiver perfeito no celular.</p>
+    <div id="exercise-library-groups" class="group-filter" role="group" aria-label="Filtrar por grupo muscular"></div>
     <div class="library-search-wrap"><input id="exercise-library-search" class="library-search" type="search" placeholder="Pesquisar: supino, peito, costas..." oninput="renderExerciseLibrary(this.value)" autocomplete="off"></div>
     <div id="exercise-library-results" class="exercise-library-results"></div>
   </div>
@@ -497,7 +529,7 @@ function formatRestSeconds(sec){
   return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }
 function normalizeRestValue(raw){ return formatRestSeconds(parseRestSeconds(raw)); }
-let user=null; let data={start:null,checkins:[],bestStreak:0,meals:[],dietPlan:[],dietChecks:[],weights:[],measures:[],sessions:[],customWorkouts:[],dailyCommitments:[],goal:'',goalNote:'',level:'iniciante',name:'',sex:'',height:null,initialWeight:null,appearanceMode:'dark',colorTheme:'original',recoveryEmail:'',securityMotherHash:'',securityBirthHash:'',securityQuestionsConfigured:false,role:'user',blocked:false,blockedAt:null,trainingDays:[1,2,3,4,5],workoutSequence:[]};
+let user=null; let data={start:null,checkins:[],bestStreak:0,meals:[],dietPlan:[],dietChecks:[],weights:[],measures:[],sessions:[],customWorkouts:[],customExercises:[],dailyCommitments:[],goal:'',goalNote:'',level:'iniciante',name:'',sex:'',height:null,initialWeight:null,appearanceMode:'dark',colorTheme:'original',recoveryEmail:'',securityMotherHash:'',securityBirthHash:'',securityQuestionsConfigured:false,role:'user',blocked:false,blockedAt:null,trainingDays:[1,2,3,4,5],workoutSequence:[]};
 let activeWorkout=null, timerInt=null, seconds=0, running=false, currentTab='progresso';
 let sessionFlow=null, restInt=null, restRemaining=60;
 let editingWorkoutId=null;
@@ -534,7 +566,7 @@ const exerciseCatalog=[
 ];
 const HOME_RESCUE_WORKOUT={id:'forja_home_rescue',name:'FORJA EM CASA — 12 MINUTOS',type:'Resgate / Corpo livre',met:7.2,desc:'Treino curto sem equipamento. A academia fechou; sua disciplina não.',isHomeRescue:true,exercises:[
   ['Polichinelo','2','40s','Aqueça o corpo e mantenha um ritmo firme.'],
-  ['Agachamento livre','3','15 reps','Joelhos acompanham os pés e o tronco fica firme.'],
+  ['Agachamento livre','3','15 reps','Joelhos acompanham os pés e o tronco fica firme.','','','bodyweight-squat'],
   ['Flexão adaptada','3','8–12 reps','Use os joelhos no chão se necessário, sem perder o alinhamento.'],
   ['Afundo alternado','2','10 cada perna','Dê um passo estável e controle a descida.'],
   ['Mountain climber','3','30s','Mantenha o quadril baixo e o abdômen ativo.'],
@@ -543,11 +575,18 @@ const HOME_RESCUE_WORKOUT={id:'forja_home_rescue',name:'FORJA EM CASA — 12 MIN
 ]};
 let exerciseLibraryTargetRow=null;
 function normalizeSearchText(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
-function getCatalogExercise(id){return exerciseCatalog.find(x=>x.id===id)||null}
+let catalogIndex=null;
+function catalogMaps(){
+  const own=data.customExercises||[];
+  if(catalogIndex&&catalogIndex.own===own&&catalogIndex.ownSize===own.length&&catalogIndex.size===exerciseCatalog.length)return catalogIndex;
+  const byId=new Map(),byName=new Map();
+  fullCatalog().forEach(x=>{byId.set(x.id,x);[x.name,...(x.aliases||[])].forEach(n=>{const k=normalizeSearchText(n);if(k&&!byName.has(k))byName.set(k,x.id)})});
+  return catalogIndex={own,ownSize:own.length,size:exerciseCatalog.length,byId,byName};
+}
+function getCatalogExercise(id){return catalogMaps().byId.get(id)||null}
 function catalogIdForName(name){
   const n=normalizeSearchText(name); if(!n)return '';
-  const hit=exerciseCatalog.find(x=>[x.name,...x.aliases].some(label=>n===normalizeSearchText(label)));
-  return hit?.id||'';
+  return catalogMaps().byName.get(n)||'';
 }
 function catalogExerciseForValue(e){
   const id=Array.isArray(e)?e[6]:(e?.libraryId||e?.catalogId||e?.exerciseId);
@@ -577,10 +616,10 @@ const workoutLibrary={
  {id:'mus_resistencia',name:'Resistência Muscular',type:'Musculação / Circuito',met:7.0,desc:'Volume moderado com pouco descanso para resistência.',exercises:[['Agachamento','4','15 reps','Ritmo constante.'],['Flexão adaptada','4','12 reps','Corpo alinhado.'],['Remada','4','15 reps','Sem balançar.'],['Afundo alternado','3','12 cada perna','Controle.'],['Prancha','3','45s','Core firme.']]}
  ],
  emagrecimento:[
- {id:'ema_hiit15',name:'HIIT 15 Minutos',type:'HIIT / Curto',met:9.0,desc:'Treino rápido para alto gasto calórico.',exercises:[['Aquecimento','1','4 min','Movimentos leves.'],['Polichinelo','4','35s','Ritmo forte.'],['Agachamento livre','4','40s','Postura firme.'],['Mountain climber','4','30s','Quadril baixo.'],['Burpee adaptado','4','25s','Sem impacto se necessário.'],['Caminhada final','1','3 min','Recupere.']]},
+ {id:'ema_hiit15',name:'HIIT 15 Minutos',type:'HIIT / Curto',met:9.0,desc:'Treino rápido para alto gasto calórico.',exercises:[['Aquecimento','1','4 min','Movimentos leves.'],['Polichinelo','4','35s','Ritmo forte.'],['Agachamento livre','4','40s','Postura firme.','','','bodyweight-squat'],['Mountain climber','4','30s','Quadril baixo.'],['Burpee adaptado','4','25s','Sem impacto se necessário.'],['Caminhada final','1','3 min','Recupere.']]},
  {id:'ema_hiit25',name:'HIIT 25 Minutos',type:'HIIT / Intermediário',met:9.2,desc:'Mais volume para maior gasto calórico.',exercises:[['Aquecimento','1','5 min','Ative o corpo.'],['Corrida parada joelho alto','5','40s','Braços ativos.'],['Agachamento com salto adaptado','5','30s','Aterrisse leve.'],['Escalador','5','35s','Ritmo forte.'],['Avanço alternado','4','40s','Controle joelho.'],['Prancha dinâmica','4','30s','Core firme.']]},
- {id:'ema_circuito',name:'Circuito Metabólico Corpo Todo',type:'Emagrecimento / Circuito',met:8.2,desc:'Mistura força e cardio para gastar calorias e preservar massa magra.',exercises:[['Agachamento','4','15 reps','Controle e ritmo.'],['Flexão adaptada','4','10–12 reps','Corpo alinhado.'],['Remada com elástico','4','15 reps','Puxe cotovelos para trás.'],['Avanço alternado','3','12 cada perna','Passo firme.'],['Corda ou simulação','4','45s','Ritmo contínuo.'],['Dead bug','3','12 cada lado','Lombar colada.']]},
- {id:'ema_cardio_core',name:'Cardio + Core',type:'Emagrecimento / Core',met:7.8,desc:'Condicionamento com foco em abdômen e gasto energético.',exercises:[['Caminhada rápida ou bike','1','10 min','Ritmo moderado.'],['Prancha','4','35s','Core firme.'],['Abdominal bicicleta','3','20 reps','Controle.'],['Polichinelo','4','45s','Ritmo forte.'],['Agachamento','4','15 reps','Postura.'],['Alongamento','1','5 min','Respire.']]},
+ {id:'ema_circuito',name:'Circuito Metabólico Corpo Todo',type:'Emagrecimento / Circuito',met:8.2,desc:'Mistura força e cardio para gastar calorias e preservar massa magra.',exercises:[['Agachamento','4','15 reps','Controle e ritmo.','','','bodyweight-squat'],['Flexão adaptada','4','10–12 reps','Corpo alinhado.'],['Remada com elástico','4','15 reps','Puxe cotovelos para trás.'],['Avanço alternado','3','12 cada perna','Passo firme.'],['Corda ou simulação','4','45s','Ritmo contínuo.'],['Dead bug','3','12 cada lado','Lombar colada.']]},
+ {id:'ema_cardio_core',name:'Cardio + Core',type:'Emagrecimento / Core',met:7.8,desc:'Condicionamento com foco em abdômen e gasto energético.',exercises:[['Caminhada rápida ou bike','1','10 min','Ritmo moderado.'],['Prancha','4','35s','Core firme.'],['Abdominal bicicleta','3','20 reps','Controle.'],['Polichinelo','4','45s','Ritmo forte.'],['Agachamento','4','15 reps','Postura.','','','bodyweight-squat'],['Alongamento','1','5 min','Respire.']]},
  {id:'ema_funcional',name:'Funcional Queima Calórica',type:'Funcional',met:8.5,desc:'Movimentos funcionais para suar e melhorar condicionamento.',exercises:[['Aquecimento dinâmico','1','6 min','Mobilize articulações.'],['Agachamento + alcance','4','12 reps','Estenda braços acima.'],['Deslocamento lateral','4','40s','Passos rápidos.'],['Flexão inclinada','4','12 reps','Controle.'],['Corrida curta vai e volta','5','30s','Acelere e freie.'],['Prancha toque ombro','3','20 toques','Quadril parado.']]}
  ],
  corrida:[
@@ -672,7 +711,7 @@ async function syncUserRootDoc(){
     await setDoc(doc(db,'users',user.uid),{uid:user.uid,email:user.email||data.email||'',name:data.name||'',goal:data.goal||'personalizado',level:data.level||'iniciante',blocked:!!data.blocked,emailVerified:!!(user.emailVerified||data.emailVerified),updatedAt:serverTimestamp()},{merge:true});
   }catch(e){console.warn('Não foi possível sincronizar documento raiz do usuário:',e)}
 }
-async function loadAll(){let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=Array.isArray(data.dietPlan)?data.dietPlan:[]}data.checkins=await loadCol('checkins');data.meals=await loadCol('meals');data.dietChecks=await loadCol('dietChecks');data.weights=await loadCol('weights');data.measures=await loadCol('measures');data.sessions=await loadCol('sessions');data.customWorkouts=await loadCol('customWorkouts');data.dailyCommitments=await loadCol('dailyCommitments');await migrateCustomWorkoutRests();await syncUserRootDoc()}
+async function loadAll(){let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=Array.isArray(data.dietPlan)?data.dietPlan:[]}data.checkins=await loadCol('checkins');data.meals=await loadCol('meals');data.dietChecks=await loadCol('dietChecks');data.weights=await loadCol('weights');data.measures=await loadCol('measures');data.sessions=await loadCol('sessions');data.customWorkouts=await loadCol('customWorkouts');data.dailyCommitments=await loadCol('dailyCommitments');await loadExerciseCatalog();try{data.customExercises=await loadCol('customExercises')}catch(e){data.customExercises=[];console.warn('Exercícios próprios não carregados:',e)}await migrateCustomWorkoutRests();await syncUserRootDoc()}
 async function loadCol(name){let snap=await getDocs(collection(db,'users',user.uid,name));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function saveProfile(){let payload={start:data.start||today(),bestStreak:data.bestStreak||0,goalNote:data.goalNote||'',name:data.name||'',sex:data.sex||'',level:data.level||'iniciante',appearanceMode:data.appearanceMode||'dark',colorTheme:data.colorTheme||'original',recoveryEmail:data.recoveryEmail||'',securityQuestionsConfigured:!!data.securityQuestionsConfigured,trainingDays:Array.isArray(data.trainingDays)?data.trainingDays:[1,2,3,4,5],workoutSequence:Array.isArray(data.workoutSequence)?data.workoutSequence:[],dietPlan:Array.isArray(data.dietPlan)?data.dietPlan:[],updatedAt:serverTimestamp()};if(data.goal)payload.goal=data.goal;if(data.height)payload.height=Number(data.height);if(data.initialWeight)payload.initialWeight=Number(data.initialWeight);if(data.securityMotherHash)payload.securityMotherHash=data.securityMotherHash;if(data.securityBirthHash)payload.securityBirthHash=data.securityBirthHash;await setDoc(ref(['profile','main']),payload,{merge:true});await syncUserRootDoc()}
 function val(id){return document.getElementById(id).value.trim()} function num(id){return Number(document.getElementById(id).value)||0} function today(){let d=new Date();return toKey(d)} function toKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')} function brDate(s){return (s||'').split('-').reverse().join('/')} function friendly(c){return ({'auth/invalid-credential':'e-mail ou senha inválidos','auth/wrong-password':'senha atual incorreta','auth/weak-password':'senha muito fraca','auth/email-already-in-use':'esse e-mail já está cadastrado','auth/invalid-email':'e-mail inválido','auth/too-many-requests':'muitas tentativas; aguarde alguns minutos','auth/network-request-failed':'falha de conexão','custom/missing':'preencha nome, e-mail e senha','custom/security-incomplete':'preencha as duas perguntas de segurança'})[c]||c}
@@ -1143,26 +1182,112 @@ function openExerciseLibrary(source=null){
   exerciseLibraryTargetRow=source?.closest?.('.exercise-form-row')||null;
   const modal=document.getElementById('exercise-library-modal'), search=document.getElementById('exercise-library-search');
   if(search)search.value=''; renderExerciseLibrary(''); if(modal)modal.classList.add('active');
-  setTimeout(()=>search?.focus(),80);
+  
 }
 function closeExerciseLibrary(){
   const modal=document.getElementById('exercise-library-modal'); if(modal)modal.classList.remove('active'); exerciseLibraryTargetRow=null;
 }
-function renderExerciseLibrary(query=''){
-  const box=document.getElementById('exercise-library-results'); if(!box)return;
-  const q=normalizeSearchText(query);
-  const items=exerciseCatalog.filter(x=>!q||normalizeSearchText([x.name,x.group,x.muscle,x.equipment,...x.aliases].join(' ')).includes(q));
-  box.innerHTML=items.length?items.map(x=>`<button class="library-exercise-card" type="button" onclick="selectExerciseFromLibrary('${escapeAttr(x.id)}')"><span class="library-exercise-icon">${x.preview?`<img src="${escapeAttr(x.preview)}" alt="" loading="lazy">`:'<svg aria-hidden="true"><use href="#i-dumbbell"></use></svg>'}</span><span><span class="library-exercise-name">${escapeHtml(x.name)}</span><span class="library-exercise-meta">${escapeHtml(x.muscle)}<br>${escapeHtml(x.equipment)} · ${escapeHtml(x.series)} séries · ${escapeHtml(x.reps)}</span></span><span class="library-exercise-arrow">›</span></button>`).join(''):'<div class="empty-state"><h3>Nenhum exercício encontrado</h3><p class="sub">Tente pesquisar por peito, pernas, costas ou pelo nome do exercício.</p></div>';
+const MUSCLE_GROUPS=['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraço','Quadríceps','Posterior','Glúteos','Adutores','Panturrilhas','Abdômen','Lombar','Pescoço','Cardio','Mobilidade','Futebol'];
+let exercisePageGroup='',libraryGroup='',editingExerciseId=null;
+function customToCatalog(x){return {id:x.id,name:x.name||'Exercício',aliases:[],group:x.group||'Peito',groups:[x.group||'Peito'],muscle:x.muscle||x.group||'',equipment:x.equipment||'Livre',series:x.series||'3',reps:x.reps||'10 reps',rest:normalizeRestValue(x.rest),tip:x.tip||'',demo:x.demo||'',preview:x.demo||'',custom:true}}
+function fullCatalog(){return [...exerciseCatalog,...(data.customExercises||[]).map(customToCatalog)]}
+async function loadExerciseCatalog(){
+  if(exerciseCatalog.length>3)return;
+  try{const r=await fetch('./exercicios.json');if(!r.ok)throw new Error(r.status);const list=await r.json();exerciseCatalog.splice(0,exerciseCatalog.length,...list)}
+  catch(e){console.warn('Base de exercícios indisponível; usando a básica.',e)}
 }
+function filterCatalog(query,group){
+  const words=normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  return fullCatalog().filter(x=>{
+    if(group==='meus'?!x.custom:group&&x.group!==group)return false;
+    const hay=normalizeSearchText([x.name,x.group,x.muscle,x.equipment,...(x.aliases||[])].join(' '));
+    return words.every(w=>hay.includes(w));
+  }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+function groupChips(active,fn){
+  const have=new Set(fullCatalog().map(x=>x.group));
+  const opts=[['','Todos'],...MUSCLE_GROUPS.filter(g=>have.has(g)).map(g=>[g,g])];
+  if((data.customExercises||[]).length)opts.push(['meus','Meus']);
+  return opts.map(([v,l])=>`<button type="button" class="group-chip ${v===active?'active':''}" aria-pressed="${v===active}" onclick="${fn}('${v}')">${escapeHtml(l)}</button>`).join('');
+}
+function exerciseCard(x,fn){return `<button class="library-exercise-card" type="button" onclick="${fn}('${escapeAttr(x.id)}')"><span class="library-exercise-icon">${x.preview?`<img src="${escapeAttr(x.preview)}" alt="" loading="lazy">`:ico('dumbbell')}</span><span><span class="library-exercise-name">${escapeHtml(x.name)}</span><span class="library-exercise-meta"><strong>${escapeHtml(x.group)}</strong> · ${escapeHtml(x.muscle)}<br>${escapeHtml(x.equipment)}</span></span><span class="library-exercise-arrow" aria-hidden="true">›</span></button>`}
+const EXERCISE_EMPTY='<div class="empty-state"><h3>Nenhum exercício encontrado</h3><p class="sub">Tente outro nome ou músculo, ou cadastre o seu.</p><button class="btn primary" type="button" onclick="openExerciseForm()">Cadastrar exercício</button></div>';
+function renderExercisePage(){
+  const box=document.getElementById('exercise-page-list');if(!box)return;
+  const items=filterCatalog(document.getElementById('exercise-page-search').value,exercisePageGroup);
+  document.getElementById('exercise-page-groups').innerHTML=groupChips(exercisePageGroup,'setExerciseGroup');
+  document.getElementById('exercise-page-count').textContent=items.length===1?'1 exercício':items.length+' exercícios';
+  box.innerHTML=items.length?items.map(x=>exerciseCard(x,'openExerciseDetail')).join(''):EXERCISE_EMPTY;
+}
+function setExerciseGroup(g){exercisePageGroup=g;renderExercisePage()}
+function setLibraryGroup(g){libraryGroup=g;renderExerciseLibrary(document.getElementById('exercise-library-search').value)}
+function renderExerciseLibrary(query=''){
+  const box=document.getElementById('exercise-library-results');if(!box)return;
+  const items=filterCatalog(query,libraryGroup),chips=document.getElementById('exercise-library-groups');
+  if(chips)chips.innerHTML=groupChips(libraryGroup,'setLibraryGroup');
+  box.innerHTML=items.length?items.map(x=>exerciseCard(x,'selectExerciseFromLibrary')).join(''):EXERCISE_EMPTY;
+}
+function openExerciseDetail(id){
+  const x=getCatalogExercise(id);if(!x)return;
+  document.getElementById('exercise-detail-title').textContent=x.name;
+  document.getElementById('exercise-detail-body').innerHTML=`${x.demo?`<div class="exercise-detail-media"><img src="${escapeAttr(x.demo)}" alt="Demonstração de ${escapeAttr(x.name)}"></div>`:'<div class="exercise-demo-empty"><div><strong>Sem demonstração</strong>Siga a descrição abaixo.</div></div>'}
+  <dl class="exercise-facts"><div><dt>Grupo</dt><dd>${escapeHtml(x.group)}</dd></div><div><dt>Músculos</dt><dd>${escapeHtml(x.muscle)}</dd></div><div><dt>Equipamento</dt><dd>${escapeHtml(x.equipment)}</dd></div><div><dt>Sugestão</dt><dd>${escapeHtml(x.series)} séries · ${escapeHtml(x.reps)}</dd></div></dl>
+  <p class="sub">${escapeHtml(x.tip)}</p>${x.credit?`<p class="exercise-credit">${escapeHtml(x.credit)}</p>`:''}
+  ${x.custom?`<div class="workout-actions"><button class="btn" onclick="openExerciseForm('${escapeAttr(x.id)}')">Editar</button><button class="btn danger" onclick="deleteCustomExercise('${escapeAttr(x.id)}')">Excluir</button></div>`:''}`;
+  openModal('exercise-detail-modal');
+}
+function openExerciseForm(id=null){
+  const x=id?(data.customExercises||[]).find(e=>e.id===id):null;editingExerciseId=x?x.id:null;
+  document.getElementById('exercise-form-title').textContent=x?'EDITAR EXERCÍCIO':'NOVO EXERCÍCIO';
+  document.getElementById('cex-group').innerHTML=MUSCLE_GROUPS.map(g=>`<option>${escapeHtml(g)}</option>`).join('');
+  const set=(k,v)=>document.getElementById('cex-'+k).value=v??'';
+  ['name','muscle','equipment','series','reps','tip','demo'].forEach(k=>set(k,x?.[k]));set('group',x?.group||MUSCLE_GROUPS[0]);set('rest',x?parseRestSeconds(x.rest):'');
+  document.getElementById('cex-msg').textContent='';closeModal('exercise-detail-modal');openModal('exercise-form-modal');
+}
+async function saveCustomExercise(){
+  const msg=document.getElementById('cex-msg');msg.className='auth-error';msg.textContent='';
+  const name=val('cex-name'),demo=val('cex-demo'),group=val('cex-group');
+  if(!name){msg.textContent='Escreva o nome do exercício.';return}
+  if(demo&&!/^https:\/\/\S+$/i.test(demo)){msg.textContent='O link precisa começar com https://';return}
+  const same=fullCatalog().find(x=>x.id!==editingExerciseId&&normalizeSearchText(x.name)===normalizeSearchText(name));
+  if(same){msg.textContent='Já existe um exercício com esse nome.';return}
+  const id=editingExerciseId||'cex_'+Date.now();
+  const x={id,name,group,muscle:val('cex-muscle')||group,equipment:val('cex-equipment')||'Livre',series:val('cex-series')||'3',reps:val('cex-reps')||'10 reps',rest:normalizeRestValue(val('cex-rest')||60),tip:val('cex-tip')||'Execute com controle.',demo,updatedAt:Date.now()};
+  try{
+    await setDoc(doc(db,'users',user.uid,'customExercises',id),x);
+    data.customExercises=(data.customExercises||[]).filter(e=>e.id!==id);data.customExercises.push(x);
+    closeModal('exercise-form-modal');renderExercisePage();renderExerciseLibrary(document.getElementById('exercise-library-search').value);
+  }catch(e){msg.textContent='Não consegui salvar: '+friendly(e.code||e.message)}
+}
+async function deleteCustomExercise(id){
+  if(!confirm('Excluir este exercício da sua biblioteca? Os treinos que já usam ele continuam salvos.'))return;
+  try{await deleteDoc(doc(db,'users',user.uid,'customExercises',id));data.customExercises=data.customExercises.filter(e=>e.id!==id);closeModal('exercise-detail-modal');renderExercisePage()}
+  catch(e){alert('Não consegui excluir: '+friendly(e.code||e.message))}
+}
+function muscleTotals(list){
+  const totals={};let unknown=0;
+  list.forEach(e=>{const x=catalogExerciseForValue(e),sets=Math.max(1,parseInt(Array.isArray(e)?e[1]:e.series)||1);if(!x){unknown++;return}(x.groups||[x.group]).forEach(g=>{const v=totals[g]=totals[g]||{main:0,aux:0};if(g===x.group)v.main+=sets;else v.aux+=sets})});
+  return {rows:Object.entries(totals).sort((a,b)=>b[1].main-a[1].main||b[1].aux-a[1].aux),unknown};
+}
+function renderEditorMuscles(){
+  const box=document.getElementById('editor-muscles');if(!box)return;
+  const list=[...document.querySelectorAll('#custom-exercise-rows .exercise-form-row')].map(r=>({name:r.querySelector('.ex-name').value.trim(),series:r.querySelector('.ex-series').value,libraryId:r.dataset.libraryId})).filter(x=>x.name);
+  const {rows,unknown}=muscleTotals(list),max=Math.max(1,...rows.map(([,v])=>v.main+v.aux));
+  box.innerHTML=list.length?`<h3>Músculos deste treino</h3>${rows.map(([g,n])=>`<div class="muscle-row"><span>${escapeHtml(g)}</span><span class="muscle-bar"><i style="width:${n.main/max*100}%"></i><i class="aux" style="width:${n.aux/max*100}%"></i></span><strong>${[n.main?n.main+(n.main===1?' série':' séries'):'',n.aux?'apoio '+n.aux:''].filter(Boolean).join('<br>')}</strong></div>`).join('')}${unknown?`<p class="sub" style="margin:8px 0 0">${unknown} ${unknown===1?'exercício escrito à mão não entra':'exercícios escritos à mão não entram'} na conta.</p>`:''}`:'';
+}
+document.getElementById('custom-exercise-rows').addEventListener('input',renderEditorMuscles);
+new MutationObserver(renderEditorMuscles).observe(document.getElementById('custom-exercise-rows'),{childList:true});
+Object.assign(window,{renderExercisePage,setExerciseGroup,setLibraryGroup,openExerciseDetail,openExerciseForm,saveCustomExercise,deleteCustomExercise});
 function updateExerciseRowLibraryState(row){
   if(!row)return; const item=getCatalogExercise(row.dataset.libraryId); const badge=row.querySelector('.library-badge');
-  row.classList.toggle('library-linked',!!item); if(badge){badge.classList.toggle('hidden',!item);badge.textContent=item?'Biblioteca · '+item.group:'';}
+  row.classList.toggle('library-linked',!!item); if(badge){badge.classList.toggle('hidden',!item);badge.textContent=item?item.group:'';}
+  const thumb=row.querySelector('.row-thumb');if(thumb){thumb.classList.toggle('hidden',!item?.preview);if(item?.preview)thumb.src=item.preview;else thumb.removeAttribute('src')}
 }
 function applyCatalogExerciseToRow(row,item){
   if(!row||!item)return; row.dataset.libraryId=item.id;
   const values={'.ex-name':item.name,'.ex-muscle':item.muscle,'.ex-series':item.series,'.ex-reps':item.reps,'.ex-rest':item.rest,'.ex-tip':item.tip};
   Object.entries(values).forEach(([selector,value])=>{const input=row.querySelector(selector);if(input)input.value=value});
-  updateExerciseRowLibraryState(row);
+  updateExerciseRowLibraryState(row);renderEditorMuscles();
 }
 function selectExerciseFromLibrary(id){
   const item=getCatalogExercise(id); if(!item)return;
@@ -1174,17 +1299,18 @@ function selectExerciseFromLibrary(id){
   applyCatalogExerciseToRow(row,item); closeExerciseLibrary(); row.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function handleExerciseNameEdit(input){
-  const row=input?.closest?.('.exercise-form-row'); if(!row||!row.dataset.libraryId)return;
-  const item=getCatalogExercise(row.dataset.libraryId); if(!item)return;
-  const valid=[item.name,...item.aliases].map(normalizeSearchText).includes(normalizeSearchText(input.value));
-  if(!valid){row.dataset.libraryId='';updateExerciseRowLibraryState(row)}
+  const row=input?.closest?.('.exercise-form-row');if(!row)return;
+  const id=catalogIdForName(input.value);if(id===(row.dataset.libraryId||''))return;
+  row.dataset.libraryId=id;const item=getCatalogExercise(id),muscle=row.querySelector('.ex-muscle');
+  if(item&&muscle&&!muscle.value.trim())muscle.value=item.muscle;
+  updateExerciseRowLibraryState(row);
 }
 function addCustomExerciseRow(values={}){
   let box=document.getElementById('custom-exercise-rows'); if(!box)return;
   let idx=box.children.length+1;
   let div=document.createElement('div'); div.className='exercise-form-row';
   div.dataset.libraryId=values.libraryId||catalogIdForName(values.name)||'';
-  div.innerHTML=`<div class="exercise-row-head"><h3>Exercício ${idx}</h3><div class="exercise-row-actions"><span class="library-badge hidden"></span><button class="btn small" type="button" onclick="openExerciseLibrary(this)">Biblioteca</button><button class="btn small danger" type="button" onclick="removeCustomExerciseRow(this)">Excluir</button></div></div><div class="grid3"><div class="field"><label>Nome do exercício</label><input class="ex-name" placeholder="Flexão de braço" value="${escapeAttr(values.name)}" oninput="handleExerciseNameEdit(this)"></div><div class="field"><label>Músculo alvo</label><input class="ex-muscle" placeholder="Peitoral" value="${escapeAttr(values.muscle)}"></div><div class="field"><label>Séries</label><input class="ex-series" type="number" min="1" placeholder="4" value="${escapeAttr(values.series)}"></div><div class="field"><label>Repetições / tempo</label><input class="ex-reps" placeholder="10 reps ou 45s" value="${escapeAttr(values.reps)}"></div><div class="field"><label>Intervalo de descanso</label><input class="ex-rest" placeholder="00:01:00" value="${escapeAttr(values.rest||'00:01:00')}"></div><div class="field"><label>Dica / execução</label><input class="ex-tip" placeholder="Execute com controle" value="${escapeAttr(values.tip)}"></div></div>`;
+  div.innerHTML=`<div class="exercise-row-head"><img class="row-thumb hidden" alt=""><h3>Exercício ${idx}</h3><div class="exercise-row-actions"><span class="library-badge hidden"></span><button class="btn small" type="button" onclick="openExerciseLibrary(this)">Biblioteca</button><button class="btn small danger" type="button" onclick="removeCustomExerciseRow(this)">Excluir</button></div></div><div class="grid3"><div class="field"><label>Nome do exercício</label><input class="ex-name" placeholder="Flexão de braço" value="${escapeAttr(values.name)}" oninput="handleExerciseNameEdit(this)"></div><div class="field"><label>Músculo alvo</label><input class="ex-muscle" placeholder="Peitoral" value="${escapeAttr(values.muscle)}"></div><div class="field"><label>Séries</label><input class="ex-series" type="number" min="1" placeholder="4" value="${escapeAttr(values.series)}"></div><div class="field"><label>Repetições / tempo</label><input class="ex-reps" placeholder="10 reps ou 45s" value="${escapeAttr(values.reps)}"></div><div class="field"><label>Intervalo de descanso</label><input class="ex-rest" placeholder="00:01:00" value="${escapeAttr(values.rest||'00:01:00')}"></div><div class="field"><label>Dica / execução</label><input class="ex-tip" placeholder="Execute com controle" value="${escapeAttr(values.tip)}"></div></div>`;
   box.appendChild(div);
   updateExerciseRowLibraryState(div);
   return div;
@@ -1579,7 +1705,7 @@ async function exportFullBackup(){
       exportedBy:user?.email||'',
       users:[]
     };
-    const subcols=['profile','weights','checkins','meals','dietChecks','measures','sessions','customWorkouts'];
+    const subcols=['profile','weights','checkins','meals','dietChecks','measures','sessions','customWorkouts','customExercises','dailyCommitments'];
     for(const uid of ids){
       const rootSnap=await getDoc(doc(db,'users',uid));
       const entry={uid,root:rootSnap.exists()?rootSnap.data():null,collections:{}};
@@ -1620,7 +1746,7 @@ async function exportDatabaseStructure(){
   if(msg)msg.textContent='Gerando estrutura do banco...';
   try{
     const ids=await getKnownUserIdsForAdmin();
-    const subcols=['profile','weights','checkins','meals','dietChecks','measures','sessions','customWorkouts'];
+    const subcols=['profile','weights','checkins','meals','dietChecks','measures','sessions','customWorkouts','customExercises','dailyCommitments'];
     const rootFields=new Set();
     const subStructure={};
     subcols.forEach(c=>subStructure[c]={docs:0,fields:[]});
@@ -1703,7 +1829,7 @@ async function importFullBackup(event){
   }
 }
 async function changePassword(){let msg=document.getElementById('reset-msg');try{msg.className='';msg.textContent='';let cred=EmailAuthProvider.credential(val('reset-email'),val('reset-current'));await reauthenticateWithCredential(user,cred);await updatePassword(user,val('reset-new'));msg.className='oktxt';msg.textContent='Senha alterada com sucesso.'}catch(e){msg.className='error';msg.textContent='Erro: '+friendly(e.code)}}
-function switchTab(id){const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',peso:'Peso',medidas:'Medidas',corpo:'Corpo / IMC',diario:'Histórico de treinos',situacao:'Situação atual',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='admin')loadAdminProfiles();closeDrawer();window.scrollTo({top:0,behavior:'smooth'}) }
+function switchTab(id){const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',peso:'Peso',medidas:'Medidas',corpo:'Corpo / IMC',diario:'Histórico de treinos',situacao:'Situação atual',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')renderExercisePage();if(id==='admin')loadAdminProfiles();closeDrawer();window.scrollTo({top:0,behavior:'smooth'}) }
 function openDrawer(){document.getElementById('drawer').classList.add('active');document.getElementById('overlay').classList.add('active')}function closeDrawer(){document.getElementById('drawer').classList.remove('active');document.getElementById('overlay').classList.remove('active')}function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){await reconcileDailyForge();renderDailyForgeStatus();renderDailyForgeHistory();showDailySummon(false)}});
 </script>
