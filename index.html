@@ -235,6 +235,14 @@
   .timer-row{display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-bottom:14px}.timer-row .timer{margin:0;line-height:1}.timer-buttons{display:flex;gap:10px}
   @media(max-width:700px){#workout-modal{padding:10px}.workout-scroll{padding:16px}.timer-row{justify-content:space-between}.timer-row .timer{font-size:46px}.timer-buttons .btn{padding:10px 14px}#workout-modal .exercise-demo-stage{min-height:0}#workout-modal .exercise-demo-media{height:165px}#workout-modal .flow-card{padding:12px}}
   @media(prefers-reduced-motion:reduce){.advance-bar.go{animation:none;background:var(--azul2)}}
+  /* No iPhone o campo de data ignora a largura e estoura o cartão sem isto. */
+  input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:49px;padding-top:0;padding-bottom:0;text-align:left}
+  input::-webkit-date-and-time-value{text-align:left;margin:0}
+  @media(max-width:700px){.body-form .field:has(input[type=date]),.body-form .field:has(+ .field input[type=date]){grid-column:1/-1}}
+  .date-row{display:flex;gap:10px}.date-row input{flex:1}.date-row .btn{flex:none}
+  /* Com o teclado aberto, a janela ocupa só a parte visível da tela. */
+  .keyboard .modal.active{top:var(--view-top,0px);bottom:auto;height:var(--view-h,100%);padding:8px 14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.72)}
+  .keyboard .modal-card{max-height:100%}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -370,7 +378,7 @@
     </div>
 
     <div class="card">
-      <div class="grid2"><div class="field"><label>Consultar outro dia</label><input id="meal-date" type="date" onchange="renderMeals()"></div><div class="field"><label>&nbsp;</label><button class="btn" onclick="setTodayMealDate()">Voltar para hoje</button></div></div>
+      <div class="field"><label for="meal-date">Consultar outro dia</label><div class="date-row"><input id="meal-date" type="date" onchange="renderMeals()"><button class="btn" type="button" onclick="setTodayMealDate()">Hoje</button></div></div>
       <div class="summary"><div class="box"><div class="num" id="total-kcal">0</div><div>KCAL</div></div><div class="box"><div class="num" id="total-prot">0G</div><div>PROTEÍNA</div></div><div class="box"><div class="num" id="total-carb">0G</div><div>CARBO</div></div><div class="box"><div class="num" id="total-fat">0G</div><div>GORDURA</div></div></div>
     </div>
 
@@ -2619,7 +2627,17 @@ async function sendResetLink(){
 window.sendResetLink=sendResetLink;
 const BODY_PARTS={peso:'body-weight',medidas:'body-measures'};
 function switchTab(id){const part=BODY_PARTS[id];if(part)id='corpo';const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',corpo:'Corpo',diario:'Histórico de treinos',situacao:'Sua evolução',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')exerciseListOpen(!!(exercisePageGroup||document.getElementById('exercise-page-search').value.trim()));if(id==='situacao')renderEvolution();if(id==='configuracoes')refreshUndoRestart();if(id==='admin')loadAdminProfiles();closeDrawer();if(part){document.getElementById(part).scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'}) }
-function openDrawer(){document.getElementById('drawer').classList.add('active');document.getElementById('overlay').classList.add('active')}function closeDrawer(){document.getElementById('drawer').classList.remove('active');document.getElementById('overlay').classList.remove('active')}function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}
+function openDrawer(){document.getElementById('drawer').classList.add('active');document.getElementById('overlay').classList.add('active')}function closeDrawer(){document.getElementById('drawer').classList.remove('active');document.getElementById('overlay').classList.remove('active')}function fitToKeyboard(){
+  const v=window.visualViewport,root=document.documentElement,open=v.scale<1.05&&innerHeight-v.height>120;
+  root.classList.toggle('keyboard',open);if(!open)return;
+  root.style.setProperty('--view-top',v.offsetTop+'px');root.style.setProperty('--view-h',v.height+'px');showFocusedField();
+}
+function showFocusedField(){
+  const el=document.activeElement,box=el?.closest?.('.workout-scroll,.modal.active .modal-card');if(!box||!document.documentElement.classList.contains('keyboard'))return;
+  const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTop+=a.top-b.top-(b.height-a.height)/2;
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitToKeyboard);visualViewport.addEventListener('scroll',()=>{if(document.documentElement.classList.contains('keyboard'))document.documentElement.style.setProperty('--view-top',visualViewport.offsetTop+'px')});document.addEventListener('focusin',()=>setTimeout(showFocusedField,50))}
+function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){await refreshAfterReconnect();await reconcileDailyForge();renderDailyForgeStatus();renderDailyForgeHistory();showDailySummon(false)}});
 </script>
 
