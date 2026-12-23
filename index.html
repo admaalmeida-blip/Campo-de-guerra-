@@ -195,6 +195,7 @@
   .body-info{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.body-side{font-size:12px;color:var(--texto2)}.body-group{font-size:19px;line-height:1.2}.body-count{font-size:13px;line-height:1.45;color:var(--texto2)}.body-info .btn{min-height:42px}
   #exercise-page-count,#exercise-library-results{scroll-margin-top:90px}.library-search-wrap{z-index:4}
   @media(prefers-reduced-motion:reduce){.body-turner{transition:none}}
+  .offline-notice{border:1px solid rgba(var(--acento),.45);border-radius:12px;background:var(--card2);color:var(--texto);font-size:13px;line-height:1.45;padding:10px 14px;margin:12px 0 0}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -281,6 +282,7 @@
     </button>
     <button class="appbar-avatar" id="user-initial" type="button" onclick="openDrawer()" aria-label="Abrir perfil">R</button>
   </header>
+  <div id="offline-notice" class="offline-notice hidden" role="status"></div>
 
   <section id="tab-progresso" class="tab-content active">
     <div class="screen-hero">
@@ -511,10 +513,69 @@ DICA: Desça com controle"></textarea></div><button class="btn primary full" onc
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential, sendPasswordResetEmail, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, collection, collectionGroup, getDocs, deleteDoc, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc as fsGetDoc, getDocFromCache, getDocFromServer, setDoc as setDocStrict, collection, collectionGroup, getDocs as fsGetDocs, getDocsFromCache, getDocsFromServer, deleteDoc as fsDeleteDoc, writeBatch, serverTimestamp, waitForPendingWrites, terminate, clearIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 const firebaseConfig={apiKey:'AIzaSyC6VpLlLLl_NaiKmCvrluBJlUTwwlfx89M',authDomain:'campo-de-guerra-1004c.firebaseapp.com',projectId:'campo-de-guerra-1004c',storageBucket:'campo-de-guerra-1004c.firebasestorage.app',messagingSenderId:'125353756348',appId:'1:125353756348:web:33a9d7891000e8ce9432b9'};
-const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFirestore(app);
+const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+/* Uso sem internet: leituras caem para a cópia do aparelho; gravações entram na fila do Firestore e sobem depois. */
+let noNetwork=false,offlineData=false,offlineNoticeTimer=null;
+const isOffline=()=>!navigator.onLine||noNetwork;
+const after=ms=>new Promise(r=>setTimeout(()=>r('timeout'),ms));
+async function readWithFallback(target,remote,cached,isEmpty){
+  if(isOffline()){const s=await cached(target);offlineData=true;return s}
+  const p=remote(target),first=await Promise.race([p,after(6000)]);
+  if(first!=='timeout'){if(first.metadata?.fromCache){noNetwork=true;offlineData=true;showOfflineNotice()}return first}
+  try{const s=await cached(target);if(!isEmpty(s)){p.catch(()=>{});noNetwork=true;offlineData=true;showOfflineNotice();return s}}catch(e){}
+  return p;
+}
+const getDoc=r=>readWithFallback(r,fsGetDoc,getDocFromCache,s=>!s.exists());
+const getDocs=q=>readWithFallback(q,fsGetDocs,getDocsFromCache,s=>s.empty);
+function queueWrite(p){
+  const late=e=>{console.warn('Gravação recusada depois:',e);showOfflineNotice('Um registro feito sem internet não foi aceito pelo servidor.')};
+  if(isOffline()){p.catch(late);showOfflineNotice();return Promise.resolve()}
+  let waited=false;p.catch(e=>{if(waited)late(e)});
+  return Promise.race([p,after(6000).then(()=>{waited=true})]);
+}
+const setDoc=(...a)=>queueWrite(setDocStrict(...a));
+const deleteDoc=r=>queueWrite(fsDeleteDoc(r));
+function showOfflineNotice(text){
+  const el=document.getElementById('offline-notice');if(!el)return;clearTimeout(offlineNoticeTimer);
+  el.textContent=text||'Sem internet. Seus treinos funcionam, e o que você fizer será enviado quando a conexão voltar.';
+  el.classList.remove('hidden');if(text)offlineNoticeTimer=setTimeout(()=>isOffline()?showOfflineNotice():el.classList.add('hidden'),6000);
+}
+function appIsBusy(){return !!document.querySelector('.modal.active,.modal-bg.active,[id$="-modal"].active')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')}
+let refreshing=false;
+async function refreshAfterReconnect(){
+  if(!user||!navigator.onLine||!offlineData||refreshing||appIsBusy())return;
+  refreshing=true;noNetwork=false;offlineData=false;
+  try{
+    await loadAll();
+    if(!offlineData){
+      if(isUserBlocked()){await signOut(auth);return}
+      renderAll();if(checkProfileComplete())await initializeDailyForge();
+      const sent=await Promise.race([waitForPendingWrites(db),after(8000)]);
+      if(sent!=='timeout')showOfflineNotice('Conexão de volta. Tudo foi enviado.');
+    }
+  }catch(e){offlineData=true;console.warn('Ainda sem atualizar:',e)}
+  finally{refreshing=false}
+}
+window.addEventListener('offline',()=>{offlineData=true;showOfflineNotice()});
+window.addEventListener('online',()=>{noNetwork=false;refreshAfterReconnect()});
+setInterval(refreshAfterReconnect,30000);
+const MEDIA_CACHE='forja-midia-v1';let mediaTimer=null;
+function saveWorkoutMedia(){
+  clearTimeout(mediaTimer);
+  mediaTimer=setTimeout(async()=>{
+    if(!user||isOffline()||!('caches' in window)||navigator.connection?.saveData)return;
+    try{
+      const urls=new Set();
+      [...allWorkouts(),HOME_RESCUE_WORKOUT].forEach(w=>(w.exercises||[]).forEach(e=>{const x=catalogExerciseForValue(e);[x?.demo,x?.preview].forEach(u=>{if(u&&!/^https?:/i.test(u))urls.add(new URL(u,location.href).href)})}));
+      const cache=await caches.open(MEDIA_CACHE),list=[...urls];
+      const worker=async()=>{while(list.length&&!isOffline()){const u=list.shift();try{if(!await cache.match(u)){const r=await fetch(u);if(r.ok&&!await cache.match(u))await cache.put(u,r)}}catch(e){}}};
+      await Promise.all([worker(),worker(),worker()]);
+    }catch(e){console.warn('Demonstrações não guardadas:',e)}
+  },3000);
+}
 const TOTAL_DAYS=180;
 const DEFAULT_REST_SECONDS=60;
 function parseRestSeconds(raw){
@@ -710,9 +771,15 @@ window.showAuthForm=showAuthForm;
 window.login=async()=>{try{document.getElementById('login-error').textContent='';await signInWithEmailAndPassword(auth,val('login-email'),val('login-password'));}catch(e){document.getElementById('login-error').textContent='Erro ao entrar: '+friendly(e.code)}};
 window.forgotPassword=async()=>{let box=document.getElementById('login-error');try{box.className='auth-error oktxt';box.textContent='';let email=val('login-email');if(!email){throw {code:'custom/email'}}await sendPasswordResetEmail(auth,email);box.textContent='Enviamos um link de recuperação para seu e-mail. Confira também a caixa de spam.';}catch(e){box.className='auth-error';box.textContent=e.code==='custom/email'?'Digite seu e-mail primeiro.':'Erro ao enviar recuperação: '+friendly(e.code)}};
 window.signup=async()=>{try{const err=document.getElementById('signup-error');err.className='auth-error';err.textContent='';let email=val('signup-email'), password=val('signup-password'), name=val('signup-name'), sex=val('signup-sex'), goal=val('signup-goal')||'futebol', level=val('signup-level')||'iniciante', height=Number(val('signup-height').replace(',','.'))||1.68, weight=Number(val('signup-weight').replace(',','.'))||88;if(!email||!password||!name){throw {code:'custom/missing'}}let cred=await createUserWithEmailAndPassword(auth,email,password);let uid=cred.user.uid;await setDoc(doc(db,'users',uid),{uid,email,name,goal,level,blocked:false,emailVerified:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'users',uid,'profile','main'),{name,email,sex,goal,level,height,initialWeight:weight,start:today(),bestStreak:0,goalNote:'',appearanceMode:'dark',colorTheme:'original',emailVerified:false,blocked:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'users',uid,'weights',today()),{value:weight,date:today(),createdAt:serverTimestamp()},{merge:true});await sendEmailVerification(cred.user);await signOut(auth);showAuthForm('login');document.getElementById('login-email').value=email;document.getElementById('login-password').value='';const loginMsg=document.getElementById('login-error');loginMsg.className='auth-error oktxt';loginMsg.textContent='Usuário criado. Enviamos um e-mail de verificação. A pessoa só conseguirá entrar depois de confirmar o e-mail.';}catch(e){document.getElementById('signup-error').textContent='Erro ao criar usuário: '+friendly(e.code)} }; 
-window.logout=()=>signOut(auth); window.switchTab=switchTab; window.doCheckin=doCheckin; window.saveMeal=saveMeal; window.deleteMeal=deleteMeal; window.setTodayMealDate=setTodayMealDate; window.renderMeals=renderMeals; window.openImportDiet=openImportDiet; window.fillDietTemplate=fillDietTemplate; window.copyDietTemplate=copyDietTemplate; window.saveImportedDiet=saveImportedDiet; window.toggleDietMeal=toggleDietMeal; window.saveWeight=saveWeight; window.saveBodyHeight=saveBodyHeight; window.saveMeasure=saveMeasure; window.changePassword=changePassword; window.openDrawer=openDrawer; window.closeDrawer=closeDrawer; window.askStartWorkout=askStartWorkout; window.startWorkoutConfirmed=startWorkoutConfirmed; window.toggleTimer=toggleTimer; window.resetTimer=resetTimer; window.finishWorkout=finishWorkout; window.cancelWorkout=cancelWorkout; window.toggleSet=toggleSet; window.openWorkoutEditor=openWorkoutEditor; window.addCustomExerciseRow=addCustomExerciseRow; window.removeCustomExerciseRow=removeCustomExerciseRow; window.fillWorkoutExample=fillWorkoutExample; window.advanceSeriesFlow=advanceSeriesFlow; window.openExerciseLibrary=openExerciseLibrary; window.closeExerciseLibrary=closeExerciseLibrary; window.renderExerciseLibrary=renderExerciseLibrary; window.selectExerciseFromLibrary=selectExerciseFromLibrary; window.handleExerciseNameEdit=handleExerciseNameEdit; window.openImportWorkout=openImportWorkout; window.saveImportedWorkout=saveImportedWorkout; window.fillWorkoutTemplate=fillWorkoutTemplate; window.copyWorkoutTemplate=copyWorkoutTemplate; window.downloadWorkoutTemplate=downloadWorkoutTemplate; window.savePhysicalProfile=savePhysicalProfile; window.loadAdminProfiles=loadAdminProfiles; window.exportFullBackup=exportFullBackup; window.exportDatabaseStructure=exportDatabaseStructure; window.importFullBackup=importFullBackup; window.toggleUserAccess=toggleUserAccess; window.openGoalModal=openGoalModal; window.openScheduleModal=openScheduleModal; window.toggleTrainingDay=toggleTrainingDay; window.addSequenceWorkout=addSequenceWorkout; window.removeSequenceWorkout=removeSequenceWorkout; window.moveSequenceWorkout=moveSequenceWorkout; window.saveTrainingSchedule=saveTrainingSchedule; window.autoFillScheduleSequence=autoFillScheduleSequence; window.saveGoal=saveGoal; window.saveCompleteProfile=saveCompleteProfile; window.saveCustomWorkout=saveCustomWorkout; window.deleteWorkout=deleteWorkout; window.closeModal=closeModal; window.startDailyWorkout=startDailyWorkout; window.deferDailySummon=deferDailySummon; window.chooseDailyOutcome=chooseDailyOutcome; window.openDailySummonFromStatus=openDailySummonFromStatus;
+window.logout=async()=>{
+  const sent=navigator.onLine?await Promise.race([waitForPendingWrites(db),after(5000)]):'timeout';
+  if(sent==='timeout'&&!confirm('Sem conexão com o servidor. Se sair agora, o que você fez sem internet e ainda não foi enviado será perdido, e você só entra de novo com internet. Sair mesmo assim?'))return;
+  await signOut(auth);
+  try{await terminate(db);await clearIndexedDbPersistence(db)}catch(e){console.warn('Cópia local não apagada:',e)}
+  location.reload();
+}; window.switchTab=switchTab; window.doCheckin=doCheckin; window.saveMeal=saveMeal; window.deleteMeal=deleteMeal; window.setTodayMealDate=setTodayMealDate; window.renderMeals=renderMeals; window.openImportDiet=openImportDiet; window.fillDietTemplate=fillDietTemplate; window.copyDietTemplate=copyDietTemplate; window.saveImportedDiet=saveImportedDiet; window.toggleDietMeal=toggleDietMeal; window.saveWeight=saveWeight; window.saveBodyHeight=saveBodyHeight; window.saveMeasure=saveMeasure; window.changePassword=changePassword; window.openDrawer=openDrawer; window.closeDrawer=closeDrawer; window.askStartWorkout=askStartWorkout; window.startWorkoutConfirmed=startWorkoutConfirmed; window.toggleTimer=toggleTimer; window.resetTimer=resetTimer; window.finishWorkout=finishWorkout; window.cancelWorkout=cancelWorkout; window.toggleSet=toggleSet; window.openWorkoutEditor=openWorkoutEditor; window.addCustomExerciseRow=addCustomExerciseRow; window.removeCustomExerciseRow=removeCustomExerciseRow; window.fillWorkoutExample=fillWorkoutExample; window.advanceSeriesFlow=advanceSeriesFlow; window.openExerciseLibrary=openExerciseLibrary; window.closeExerciseLibrary=closeExerciseLibrary; window.renderExerciseLibrary=renderExerciseLibrary; window.selectExerciseFromLibrary=selectExerciseFromLibrary; window.handleExerciseNameEdit=handleExerciseNameEdit; window.openImportWorkout=openImportWorkout; window.saveImportedWorkout=saveImportedWorkout; window.fillWorkoutTemplate=fillWorkoutTemplate; window.copyWorkoutTemplate=copyWorkoutTemplate; window.downloadWorkoutTemplate=downloadWorkoutTemplate; window.savePhysicalProfile=savePhysicalProfile; window.loadAdminProfiles=loadAdminProfiles; window.exportFullBackup=exportFullBackup; window.exportDatabaseStructure=exportDatabaseStructure; window.importFullBackup=importFullBackup; window.toggleUserAccess=toggleUserAccess; window.openGoalModal=openGoalModal; window.openScheduleModal=openScheduleModal; window.toggleTrainingDay=toggleTrainingDay; window.addSequenceWorkout=addSequenceWorkout; window.removeSequenceWorkout=removeSequenceWorkout; window.moveSequenceWorkout=moveSequenceWorkout; window.saveTrainingSchedule=saveTrainingSchedule; window.autoFillScheduleSequence=autoFillScheduleSequence; window.saveGoal=saveGoal; window.saveCompleteProfile=saveCompleteProfile; window.saveCustomWorkout=saveCustomWorkout; window.deleteWorkout=deleteWorkout; window.closeModal=closeModal; window.startDailyWorkout=startDailyWorkout; window.deferDailySummon=deferDailySummon; window.chooseDailyOutcome=chooseDailyOutcome; window.openDailySummonFromStatus=openDailySummonFromStatus;
 
-onAuthStateChanged(auth,async(u)=>{user=u;if(!u){showAuth();return}if(!u.emailVerified && !isAdminEmail(u.email)){try{await sendEmailVerification(u)}catch(_e){} alert('Antes de acessar, confirme seu e-mail. Enviamos um link de verificação para sua caixa de entrada. Confira também o spam.');await signOut(auth);return}showApp();await loadAll();if(isUserBlocked()){alert('Seu acesso ao sistema está bloqueado. Entre em contato com o administrador.');await signOut(auth);return}if(u.emailVerified){try{await setDoc(doc(db,'users',u.uid),{email:u.email||'',emailVerified:true,updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'users',u.uid,'profile','main'),{emailVerified:true,updatedAt:serverTimestamp()},{merge:true})}catch(_e){}}renderAll();if(checkProfileComplete())await initializeDailyForge();});
+onAuthStateChanged(auth,async(u)=>{user=u;if(!u){showAuth();return}if(!u.emailVerified && !isAdminEmail(u.email)){try{await sendEmailVerification(u)}catch(_e){} alert('Antes de acessar, confirme seu e-mail. Enviamos um link de verificação para sua caixa de entrada. Confira também o spam.');await signOut(auth);return}showApp();if(isOffline())showOfflineNotice();try{await loadAll()}catch(e){console.warn('Dados não carregados:',e);offlineData=true;showOfflineNotice('Não consegui carregar seus treinos. Abra o app uma vez com internet para usar sem conexão depois.');clearTimeout(offlineNoticeTimer);return}if(isUserBlocked()){alert('Seu acesso ao sistema está bloqueado. Entre em contato com o administrador.');await signOut(auth);return}if(u.emailVerified&&!offlineData){try{await setDoc(doc(db,'users',u.uid),{email:u.email||'',emailVerified:true,updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'users',u.uid,'profile','main'),{emailVerified:true,updatedAt:serverTimestamp()},{merge:true})}catch(_e){}}renderAll();if(checkProfileComplete())await initializeDailyForge();});
 function showAuthForm(mode){let isSignup=mode==='signup';document.getElementById('login-form').classList.toggle('hidden',isSignup);document.getElementById('signup-form').classList.toggle('hidden',!isSignup);document.getElementById('login-tab-btn').classList.toggle('primary',!isSignup);document.getElementById('signup-tab-btn').classList.toggle('primary',isSignup)}
 function showAuth(){document.getElementById('auth').classList.remove('hidden');document.getElementById('app').classList.add('hidden');showAuthForm('login')} function showApp(){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('user-pill').textContent='Logado como '+user.email;document.getElementById('reset-email').value=user.email||'';let initial=document.getElementById('user-initial');if(initial)initial.textContent=(data.name||user.email||'U').trim().charAt(0).toUpperCase()}
 function ref(path){return doc(db,'users',user.uid,...path)}
@@ -722,8 +789,8 @@ async function syncUserRootDoc(){
     await setDoc(doc(db,'users',user.uid),{uid:user.uid,email:user.email||data.email||'',name:data.name||'',goal:data.goal||'personalizado',level:data.level||'iniciante',blocked:!!data.blocked,emailVerified:!!(user.emailVerified||data.emailVerified),updatedAt:serverTimestamp()},{merge:true});
   }catch(e){console.warn('Não foi possível sincronizar documento raiz do usuário:',e)}
 }
-async function loadAll(){let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=Array.isArray(data.dietPlan)?data.dietPlan:[]}data.checkins=await loadCol('checkins');data.meals=await loadCol('meals');data.dietChecks=await loadCol('dietChecks');data.weights=await loadCol('weights');data.measures=await loadCol('measures');data.sessions=await loadCol('sessions');data.customWorkouts=await loadCol('customWorkouts');data.dailyCommitments=await loadCol('dailyCommitments');await loadExerciseCatalog();try{data.customExercises=await loadCol('customExercises')}catch(e){data.customExercises=[];console.warn('Exercícios próprios não carregados:',e)}await migrateCustomWorkoutRests();await syncUserRootDoc()}
-async function loadCol(name){let snap=await getDocs(collection(db,'users',user.uid,name));return snap.docs.map(d=>({id:d.id,...d.data()}))}
+async function loadAll(){let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=Array.isArray(data.dietPlan)?data.dietPlan:[]}const cols=['checkins','meals','dietChecks','weights','measures','sessions','customWorkouts','dailyCommitments'];const loaded=await Promise.all(cols.map(c=>loadCol(c)));cols.forEach((c,i)=>data[c]=loaded[i]);await loadExerciseCatalog();try{data.customExercises=await loadCol('customExercises')}catch(e){data.customExercises=[];console.warn('Exercícios próprios não carregados:',e)}if(!offlineData){await migrateCustomWorkoutRests();await syncUserRootDoc()}saveWorkoutMedia()}
+async function loadCol(name,strict=false){let snap=await (strict?getDocsFromServer:getDocs)(collection(db,'users',user.uid,name));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function saveProfile(){let payload={start:data.start||today(),bestStreak:data.bestStreak||0,goalNote:data.goalNote||'',name:data.name||'',sex:data.sex||'',level:data.level||'iniciante',appearanceMode:data.appearanceMode||'dark',colorTheme:data.colorTheme||'original',recoveryEmail:data.recoveryEmail||'',securityQuestionsConfigured:!!data.securityQuestionsConfigured,trainingDays:Array.isArray(data.trainingDays)?data.trainingDays:[1,2,3,4,5],workoutSequence:Array.isArray(data.workoutSequence)?data.workoutSequence:[],dietPlan:Array.isArray(data.dietPlan)?data.dietPlan:[],updatedAt:serverTimestamp()};if(data.goal)payload.goal=data.goal;if(data.height)payload.height=Number(data.height);if(data.initialWeight)payload.initialWeight=Number(data.initialWeight);if(data.securityMotherHash)payload.securityMotherHash=data.securityMotherHash;if(data.securityBirthHash)payload.securityBirthHash=data.securityBirthHash;await setDoc(ref(['profile','main']),payload,{merge:true});await syncUserRootDoc()}
 function val(id){return document.getElementById(id).value.trim()} function num(id){return Number(document.getElementById(id).value)||0} function today(){let d=new Date();return toKey(d)} function toKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')} function brDate(s){return (s||'').split('-').reverse().join('/')} function friendly(c){return ({'auth/invalid-credential':'e-mail ou senha inválidos','auth/wrong-password':'senha atual incorreta','auth/weak-password':'senha muito fraca','auth/email-already-in-use':'esse e-mail já está cadastrado','auth/invalid-email':'e-mail inválido','auth/too-many-requests':'muitas tentativas; aguarde alguns minutos','auth/network-request-failed':'falha de conexão','custom/missing':'preencha nome, e-mail e senha','custom/security-incomplete':'preencha as duas perguntas de segurança'})[c]||c}
 
@@ -886,6 +953,7 @@ async function ensureDailyChallengeStart(){
   return data.dailyChallengeStartedAt;
 }
 async function reconcileDailyForge(){
+  if(offlineData)return;
   const startKey=await ensureDailyChallengeStart();
   const todayKey=today();
   const writes=[];
@@ -907,6 +975,7 @@ async function reconcileDailyForge(){
   if(now.getHours()===23&&now.getMinutes()>=59)await markTodayMissedIfPending();
 }
 async function markTodayMissedIfPending(){
+  if(offlineData)return;
   const planned=getWorkoutForCalendarDate(new Date());
   if(!planned||sessionForDate(today())||completedCheckinForDate(today()))return;
   const current=dailyCommitmentFor(today());
@@ -1158,12 +1227,18 @@ function toggleTimer(){let btn=document.getElementById('timer-btn');running=!run
 function resetTimer(){if(!confirm('Resetar o tempo e o progresso deste treino?'))return;clearInterval(timerInt);clearInterval(restInt);running=false;seconds=0;restInt=null;sessionFlow={current:0,resting:false,flat:sessionFlow?.flat||[]};renderActiveExerciseDemo(null);document.getElementById('timer').textContent='00:00';document.getElementById('timer-btn').innerHTML=ico('play')+' Play';document.querySelectorAll('#session-exercises .set-dot').forEach(x=>x.classList.remove('done','current'));document.querySelectorAll('#session-exercises .exercise').forEach(x=>{x.classList.remove('done');let st=x.querySelector('.exercise-status');if(st)st.textContent='Pendente'});updateSessionProgress();updateFlowCard()}
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function cancelWorkout(){if(!confirm('Deseja cancelar este treino? O progresso atual não será salvo.'))return;clearInterval(timerInt);clearInterval(restInt);running=false;seconds=0;restInt=null;sessionFlow=null;renderActiveExerciseDemo(null);let btn=document.getElementById('timer-btn');if(btn)btn.innerHTML=ico('play')+' Play';let timer=document.getElementById('timer');if(timer)timer.textContent='00:00';closeModal('workout-modal')}
+let finishingWorkout=false;
 async function finishWorkout(auto=false){
+  if(finishingWorkout||!document.getElementById('workout-modal').classList.contains('active'))return;
+  finishingWorkout=true;
+  try{await saveFinishedWorkout(auto)}finally{finishingWorkout=false}
+}
+async function saveFinishedWorkout(auto){
   let done=[...document.querySelectorAll('#session-exercises .set-dot.done')].length,total=[...document.querySelectorAll('#session-exercises .set-dot')].length;
   if(!total){clearInterval(timerInt);clearInterval(restInt);running=false;restInt=null;renderActiveExerciseDemo(null);closeModal('workout-modal');return}
   if(!auto && done<total && !confirm(`Você concluiu ${done}/${total} séries. Finalizar mesmo assim?`))return;
   clearInterval(timerInt);clearInterval(restInt);running=false;restInt=null;let btn=document.getElementById('timer-btn');if(btn)btn.innerHTML=ico('play')+' Play';
-  let minutes=Math.max(1,Math.round(seconds/60));let weight=Number(latestWeightValue())||Number(data.initialWeight)||88;let kcal=Math.round(((activeWorkout.met||5)*3.5*weight/200)*minutes);let id=Date.now().toString();let completedExercises=[...document.querySelectorAll('#session-exercises .exercise.done')].length;let totalExercises=[...document.querySelectorAll('#session-exercises .exercise')].length;let session={id,date:today(),name:activeWorkout.name,minutes,setsDone:done,setsTotal:total,exercisesDone:completedExercises,exercisesTotal:totalExercises,kcal,autoFinished:auto,homeRescue:!!activeWorkout.isHomeRescue,createdAt:Date.now()};await setDoc(doc(db,'users',user.uid,'sessions',id),session);data.sessions.push(session);let checkKey=today();if(!data.checkins.find(x=>x.id===checkKey)){await setDoc(doc(db,'users',user.uid,'checkins',checkKey),{date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id,createdAt:serverTimestamp()});data.checkins.push({id:checkKey,date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id});let msg=document.getElementById('checkin-msg');if(msg)msg.textContent='Check-in automático: treino finalizado!'}await saveDailyCommitment(activeWorkout.isHomeRescue?'home_completed':'completed',{workoutId:activeWorkout.id,workoutName:activeWorkout.name,source:'treino_finalizado'});sessionFlow=null;renderActiveExerciseDemo(null);closeModal('workout-modal');alert(`${auto?'Treino finalizado automaticamente!':'Treino finalizado!'}\nTempo: ${minutes} min\nSéries: ${done}/${total}\nExercícios: ${completedExercises}/${totalExercises}\nCalorias estimadas: ${kcal} kcal\nCheck-in de hoje marcado automaticamente.`);renderAll()
+  let minutes=Math.max(1,Math.round(seconds/60));let weight=Number(latestWeightValue())||Number(data.initialWeight)||88;let kcal=Math.round(((activeWorkout.met||5)*3.5*weight/200)*minutes);let id=Date.now().toString();let completedExercises=[...document.querySelectorAll('#session-exercises .exercise.done')].length;let totalExercises=[...document.querySelectorAll('#session-exercises .exercise')].length;let session={id,date:today(),name:activeWorkout.name,minutes,setsDone:done,setsTotal:total,exercisesDone:completedExercises,exercisesTotal:totalExercises,kcal,autoFinished:auto,homeRescue:!!activeWorkout.isHomeRescue,createdAt:Date.now()};await setDoc(doc(db,'users',user.uid,'sessions',id),session);data.sessions.push(session);let checkKey=today();if(!data.checkins.find(x=>x.id===checkKey)){await setDoc(doc(db,'users',user.uid,'checkins',checkKey),{date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id,createdAt:serverTimestamp()});data.checkins.push({id:checkKey,date:checkKey,source:'treino_finalizado',workout:activeWorkout.name,sessionId:id});let msg=document.getElementById('checkin-msg');if(msg)msg.textContent='Check-in automático: treino finalizado!'}await saveDailyCommitment(activeWorkout.isHomeRescue?'home_completed':'completed',{workoutId:activeWorkout.id,workoutName:activeWorkout.name,source:'treino_finalizado'});sessionFlow=null;renderActiveExerciseDemo(null);closeModal('workout-modal');alert(`${auto?'Treino finalizado automaticamente!':'Treino finalizado!'}\nTempo: ${minutes} min\nSéries: ${done}/${total}\nExercícios: ${completedExercises}/${totalExercises}\nCalorias estimadas: ${kcal} kcal\nCheck-in de hoje marcado automaticamente.${isOffline()?'\n\nSem internet: ficou salvo no aparelho e será enviado quando a conexão voltar.':''}`);renderAll()
 }
 function renderSessions(){let list=[...data.sessions].sort((a,b)=>b.id.localeCompare(a.id));document.getElementById('session-list').innerHTML=list.length?list.map(s=>`<div class="item"><div><div class="item-title">${escapeHtml(brDate(s.date))} · ${escapeHtml(s.name)}</div><div class="chips"><span class="chip">${escapeHtml(s.minutes)} min</span><span class="chip">${escapeHtml(s.setsDone)}/${escapeHtml(s.setsTotal)} séries</span><span class="chip">${escapeHtml(s.exercisesDone||0)}/${escapeHtml(s.exercisesTotal||0)} exercícios</span><span class="chip">${escapeHtml(s.kcal)} kcal estimadas</span></div></div></div>`).join(''):'<p class="sub">Nenhum treino finalizado ainda.</p>'}
 function openWorkoutEditor(id=null){
@@ -1323,14 +1398,15 @@ async function applyJourney(profileFields){
 }
 async function restartJourney(){
   const msg=document.getElementById('restart-msg');msg.textContent='';
+  if(isOffline()){msg.className='auth-error';msg.textContent='Para recomeçar, conecte à internet.';return}
   const n=data.sessions.length,d=data.checkins.length;
   if(!confirm(`Recomeçar a partir de hoje?\n\nSerão zerados: ${n} treino(s) finalizado(s), ${d} dia(s) marcado(s), a sequência e as convocações.\n\nUma cópia fica guardada para você desfazer.`))return;
   restartBusy(true);
   try{
     const id=String(Date.now()),old={start:data.start||today(),bestStreak:data.bestStreak||0,dailyChallengeStartedAt:data.dailyChallengeStartedAt||today()};
     const fields={start:today(),bestStreak:0,dailyChallengeStartedAt:today()};
-    const docs=Object.fromEntries(await Promise.all(JOURNEY_COLS.map(async c=>[c,await loadCol(c)])));
-    await setDoc(doc(db,'users',user.uid,'historicosArquivados',id),{date:today(),profile:old,...docs,restored:false});
+    const docs=Object.fromEntries(await Promise.all(JOURNEY_COLS.map(async c=>[c,await loadCol(c,true)])));
+    await setDocStrict(doc(db,'users',user.uid,'historicosArquivados',id),{date:today(),profile:old,...docs,restored:false});
     await commitInBatches([b=>b.set(ref(['profile','main']),fields,{merge:true}),...JOURNEY_COLS.flatMap(c=>docs[c].map(x=>b=>b.delete(doc(db,'users',user.uid,c,x.id))))]);
     JOURNEY_COLS.forEach(c=>data[c]=[]);
     await applyJourney(fields);
@@ -1339,6 +1415,7 @@ async function restartJourney(){
   finally{restartBusy(false)}
 }
 async function undoRestart(){
+  if(isOffline()){alert('Para desfazer, conecte à internet.');return}
   if(!lastArchive||!confirm('Trazer de volta o histórico anterior? O que você fez depois do recomeço também fica.'))return;
   const msg=document.getElementById('restart-msg');msg.textContent='';restartBusy(true);
   try{
@@ -1696,7 +1773,7 @@ async function loadAdminProfiles(){
     const profileMap=new Map();
 
     // Formato novo: users/{uid}
-    const usersSnap=await getDocs(collection(db,'users'));
+    const usersSnap=await getDocsFromServer(collection(db,'users'));
     usersSnap.docs.forEach(userDoc=>{
       const root=userDoc.data()||{};
       if(root.name || root.email || root.goal || root.uid){
@@ -1705,7 +1782,7 @@ async function loadAdminProfiles(){
     });
 
     // Formato antigo: users/{uid}/profile/main
-    const profSnap=await getDocs(collectionGroup(db,'profile'));
+    const profSnap=await getDocsFromServer(collectionGroup(db,'profile'));
     for(const profDoc of profSnap.docs){
       if(profDoc.id!=='main') continue;
       const parentUser=profDoc.ref.parent.parent;
@@ -1716,7 +1793,7 @@ async function loadAdminProfiles(){
       profileMap.set(uid,{...existing,...p,uid,_source:existing._source?existing._source+' + profile/main':'profile/main'});
       // Migração leve: cria/atualiza resumo no documento raiz para futuras consultas.
       try{
-        await setDoc(doc(db,'users',uid),{
+        await setDocStrict(doc(db,'users',uid),{
           uid,
           email:p.email||existing.email||'',
           name:p.name||existing.name||'Sem nome',
@@ -1763,7 +1840,7 @@ async function toggleUserAccess(uid,blocked){
   if(!isAdmin())return alert('Acesso restrito.');
   const action=blocked?'bloquear':'ativar';
   if(!confirm(`Deseja ${action} o acesso deste usuário?`))return;
-  await setDoc(doc(db,'users',uid),{blocked:!!blocked,blockedAt:blocked?serverTimestamp():null,blockedBy:user.email||'',updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'users',uid,'profile','main'),{blocked:!!blocked,blockedAt:blocked?serverTimestamp():null,blockedBy:user.email||'',updatedAt:serverTimestamp()},{merge:true});
+  await setDocStrict(doc(db,'users',uid),{blocked:!!blocked,blockedAt:blocked?serverTimestamp():null,blockedBy:user.email||'',updatedAt:serverTimestamp()},{merge:true});await setDocStrict(doc(db,'users',uid,'profile','main'),{blocked:!!blocked,blockedAt:blocked?serverTimestamp():null,blockedBy:user.email||'',updatedAt:serverTimestamp()},{merge:true});
   await loadAdminProfiles();
 }
 function ico(name){return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`}
@@ -1772,17 +1849,17 @@ function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 async function getKnownUserIdsForAdmin(){
   const ids=new Set();
-  const usersSnap=await getDocs(collection(db,'users'));
+  const usersSnap=await getDocsFromServer(collection(db,'users'));
   usersSnap.docs.forEach(d=>ids.add(d.id));
   try{
-    const profSnap=await getDocs(collectionGroup(db,'profile'));
+    const profSnap=await getDocsFromServer(collectionGroup(db,'profile'));
     profSnap.docs.forEach(d=>{const u=d.ref.parent.parent;if(u)ids.add(u.id)});
   }catch(e){console.warn('Não foi possível ler collectionGroup profile para backup:',e)}
   return [...ids];
 }
 async function readUserSubcollection(uid,name){
   try{
-    const snap=await getDocs(collection(db,'users',uid,name));
+    const snap=await getDocsFromServer(collection(db,'users',uid,name));
     return snap.docs.map(d=>({id:d.id,data:d.data()}));
   }catch(e){return []}
 }
@@ -1801,7 +1878,7 @@ async function exportFullBackup(){
     };
     const subcols=['profile','weights','checkins','meals','dietChecks','measures','sessions','customWorkouts','customExercises','dailyCommitments','historicosArquivados'];
     for(const uid of ids){
-      const rootSnap=await getDoc(doc(db,'users',uid));
+      const rootSnap=await getDocFromServer(doc(db,'users',uid));
       const entry={uid,root:rootSnap.exists()?rootSnap.data():null,collections:{}};
       for(const c of subcols){entry.collections[c]=await readUserSubcollection(uid,c)}
       backup.users.push(entry);
@@ -1846,7 +1923,7 @@ async function exportDatabaseStructure(){
     subcols.forEach(c=>subStructure[c]={docs:0,fields:[]});
     const examples=[];
     for(const uid of ids){
-      const rootSnap=await getDoc(doc(db,'users',uid));
+      const rootSnap=await getDocFromServer(doc(db,'users',uid));
       if(rootSnap.exists())Object.keys(rootSnap.data()||{}).forEach(k=>rootFields.add(k));
       const example={uid,rootExists:rootSnap.exists(),rootFields:rootSnap.exists()?Object.keys(rootSnap.data()||{}).sort():[],subcollections:{}};
       for(const c of subcols){
@@ -1903,13 +1980,13 @@ async function importFullBackup(event){
     if(msg)msg.textContent='Importando backup...';
     for(const u of backup.users){
       if(!u.uid)continue;
-      if(u.root)await setDoc(doc(db,'users',u.uid),u.root,{merge:true});
+      if(u.root)await setDocStrict(doc(db,'users',u.uid),u.root,{merge:true});
       const cols=u.collections||{};
       for(const [colName,docs] of Object.entries(cols)){
         if(!Array.isArray(docs))continue;
         for(const item of docs){
           if(!item || !item.id || !item.data)continue;
-          await setDoc(doc(db,'users',u.uid,colName,item.id),item.data,{merge:true});
+          await setDocStrict(doc(db,'users',u.uid,colName,item.id),item.data,{merge:true});
         }
       }
     }
@@ -1925,7 +2002,7 @@ async function importFullBackup(event){
 async function changePassword(){let msg=document.getElementById('reset-msg');try{msg.className='';msg.textContent='';let cred=EmailAuthProvider.credential(val('reset-email'),val('reset-current'));await reauthenticateWithCredential(user,cred);await updatePassword(user,val('reset-new'));msg.className='oktxt';msg.textContent='Senha alterada com sucesso.'}catch(e){msg.className='error';msg.textContent='Erro: '+friendly(e.code)}}
 function switchTab(id){const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',peso:'Peso',medidas:'Medidas',corpo:'Corpo / IMC',diario:'Histórico de treinos',situacao:'Situação atual',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')renderExercisePage();if(id==='configuracoes')refreshUndoRestart();if(id==='admin')loadAdminProfiles();closeDrawer();window.scrollTo({top:0,behavior:'smooth'}) }
 function openDrawer(){document.getElementById('drawer').classList.add('active');document.getElementById('overlay').classList.add('active')}function closeDrawer(){document.getElementById('drawer').classList.remove('active');document.getElementById('overlay').classList.remove('active')}function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){await reconcileDailyForge();renderDailyForgeStatus();renderDailyForgeHistory();showDailySummon(false)}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){await refreshAfterReconnect();await reconcileDailyForge();renderDailyForgeStatus();renderDailyForgeHistory();showDailySummon(false)}});
 </script>
 
 <script>
