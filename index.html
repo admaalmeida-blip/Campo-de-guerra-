@@ -215,6 +215,7 @@
   @media(max-width:760px){.body-grid{grid-template-columns:1fr;gap:12px}.measure-tiles{grid-template-columns:1fr 1fr}}
   .calendar-box{margin-top:18px}.calendar-box summary{list-style:none;box-sizing:border-box}.calendar-box summary::-webkit-details-marker{display:none}.calendar-box[open] .list-toggle:after{content:'−'}
   .list-toggle{width:100%;min-height:56px;margin:4px 0 12px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font:700 15px 'DM Sans';color:var(--texto);background:var(--card);border:1px solid var(--borda);border-radius:16px;cursor:pointer}.list-toggle:after{content:'+';font-size:26px;font-weight:400;line-height:1;color:var(--azul2)}.list-toggle[aria-expanded=true]:after{content:'−'}.list-toggle:hover,.list-toggle:focus-visible{border-color:var(--azul2);outline:none}
+  .diet-foods{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;font-size:14px;line-height:1.4;color:var(--texto)}.diet-foods li{padding-left:14px;position:relative}.diet-foods li:before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--azul2)}.diet-macros{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:10px;font-size:13px;color:var(--texto2)}.diet-macros strong{color:var(--texto)}
   /* evolução */
   .week-dots{list-style:none;display:flex;justify-content:space-between;gap:4px;margin:20px 0 18px;padding:0}.week-dots li{flex:1;text-align:center;font-size:12px;color:var(--texto2)}.week-dots i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;box-sizing:border-box;border:2px solid var(--borda);font-style:normal;color:var(--texto2)}.week-dots .ico{width:16px;height:16px}.week-dots .ok i{background:var(--azul2);border-color:var(--azul2);color:#fff}.week-dots .plan i{border-color:var(--azul2)}.week-dots .off i{border-color:transparent}.week-dots .now span{color:var(--texto);font-weight:800}
   .week-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.tests-intro{margin:0 0 14px;color:var(--texto2);font-size:14px}.test-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.test-grid .card{margin:0;min-width:0;display:flex;flex-direction:column}.test-grid h2{margin:0;font-family:'DM Sans';font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--texto)}.test-grid .body-card-head{margin-bottom:4px}.test-sub{margin:0 0 14px;color:var(--texto2);font-size:14px}.test-card>.btn{margin-top:auto}.test-card .body-number,.test-card .waist-text{margin-bottom:16px}.body-number .better{color:var(--ok)}
@@ -350,7 +351,7 @@
 
     <div class="card" id="diet-card">
       <div class="diet-progress"><div><div class="screen-eyebrow">Refeições concluídas</div><strong id="diet-progress-text">0 de 0</strong></div><span class="pill" id="diet-progress-percent">0%</span></div>
-      <div id="diet-checklist" class="diet-list"></div>
+      <div id="diet-checklist" class="diet-list"></div><p class="goal-note">Pese os alimentos já prontos. O modelo do app é um exemplo; um nutricionista ajusta para você.</p>
     </div>
 
     <div class="card">
@@ -540,9 +541,9 @@
 <div class="modal" id="diet-import-modal">
   <div class="modal-card" style="max-width:720px">
     <div class="modal-head"><h2>IMPORTAR DIETA</h2><button class="icon-btn" onclick="closeModal('diet-import-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
-    <p class="sub">Cole sua dieta usando uma refeição por linha. O formato mais simples é: <strong>HORÁRIO | NOME | ALIMENTOS | KCAL | PROTEÍNA | CARBO | GORDURA</strong>.</p>
+    <p class="sub">Cole sua dieta usando uma refeição por linha. O formato mais simples é: <strong>HORÁRIO | NOME | ALIMENTOS | KCAL | PROTEÍNA | CARBO | GORDURA</strong>. Coloque a quantidade de cada alimento, já pronto, e separe com vírgula.</p>
     <div class="workout-actions" style="margin-bottom:12px"><button class="btn" onclick="fillDietTemplate()"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg> Ver modelo</button><button class="btn" onclick="copyDietTemplate()"><svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg> Copiar modelo</button></div>
-    <div class="field"><label>Texto da dieta</label><textarea id="diet-import-text" style="min-height:300px" placeholder="07:00 | Café da manhã | 3 ovos, 1 banana e café | 430 | 25 | 35 | 18"></textarea></div>
+    <div class="field"><label>Texto da dieta</label><textarea id="diet-import-text" style="min-height:300px" placeholder="12:30 | Almoço | 150 g de frango grelhado, 150 g de arroz cozido, 100 g de feijão | 507 | 57 | 56 | 5"></textarea></div>
     <div id="diet-import-msg" class="msg"></div>
     <button class="btn primary full" onclick="saveImportedDiet()">Importar e usar esta dieta</button>
   </div>
@@ -846,7 +847,7 @@ async function syncUserRootDoc(){
     await setDoc(doc(db,'users',user.uid),{uid:user.uid,email:user.email||data.email||'',name:data.name||'',goal:data.goal||'personalizado',level:data.level||'iniciante',blocked:!!data.blocked,emailVerified:!!(user.emailVerified||data.emailVerified),updatedAt:serverTimestamp()},{merge:true});
   }catch(e){console.warn('Não foi possível sincronizar documento raiz do usuário:',e)}
 }
-async function loadAll(){data.fitnessTests={};let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=Array.isArray(data.dietPlan)?data.dietPlan:[]}const cols=['checkins','meals','dietChecks','weights','measures','sessions','customWorkouts','dailyCommitments'];const loaded=await Promise.all(cols.map(c=>loadCol(c)));cols.forEach((c,i)=>data[c]=loaded[i]);await loadExerciseCatalog();try{data.customExercises=await loadCol('customExercises')}catch(e){data.customExercises=[];console.warn('Exercícios próprios não carregados:',e)}if(!offlineData){await migrateCustomWorkoutRests();await syncUserRootDoc()}saveWorkoutMedia()}
+async function loadAll(){data.fitnessTests={};let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=upgradeDiet(Array.isArray(data.dietPlan)?data.dietPlan:[])}const cols=['checkins','meals','dietChecks','weights','measures','sessions','customWorkouts','dailyCommitments'];const loaded=await Promise.all(cols.map(c=>loadCol(c)));cols.forEach((c,i)=>data[c]=loaded[i]);await loadExerciseCatalog();try{data.customExercises=await loadCol('customExercises')}catch(e){data.customExercises=[];console.warn('Exercícios próprios não carregados:',e)}if(!offlineData){await migrateCustomWorkoutRests();await syncUserRootDoc()}saveWorkoutMedia()}
 async function loadCol(name,strict=false){let snap=await (strict?getDocsFromServer:getDocs)(collection(db,'users',user.uid,name));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function saveProfile(){let payload={start:data.start||today(),bestStreak:data.bestStreak||0,goalNote:data.goalNote||'',name:data.name||'',sex:data.sex||'',level:data.level||'iniciante',appearanceMode:data.appearanceMode||'dark',colorTheme:data.colorTheme||'original',recoveryEmail:data.recoveryEmail||'',securityQuestionsConfigured:!!data.securityQuestionsConfigured,trainingDays:Array.isArray(data.trainingDays)?data.trainingDays:[1,2,3,4,5],workoutSequence:Array.isArray(data.workoutSequence)?data.workoutSequence:[],dietPlan:Array.isArray(data.dietPlan)?data.dietPlan:[],updatedAt:serverTimestamp()};if(data.goal)payload.goal=data.goal;if(data.height)payload.height=Number(data.height);if(data.initialWeight)payload.initialWeight=Number(data.initialWeight);if(data.securityMotherHash)payload.securityMotherHash=data.securityMotherHash;if(data.securityBirthHash)payload.securityBirthHash=data.securityBirthHash;await setDoc(ref(['profile','main']),payload,{merge:true});await syncUserRootDoc()}
 function val(id){return document.getElementById(id).value.trim()} function num(id){return Number(document.getElementById(id).value)||0} function today(){let d=new Date();return toKey(d)} function toKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')} function brDate(s){return (s||'').split('-').reverse().join('/')} function friendly(c){return ({'auth/invalid-credential':'e-mail ou senha inválidos','auth/wrong-password':'senha atual incorreta','auth/weak-password':'senha muito fraca','auth/email-already-in-use':'esse e-mail já está cadastrado','auth/invalid-email':'e-mail inválido','auth/too-many-requests':'muitas tentativas; aguarde alguns minutos','auth/network-request-failed':'falha de conexão','custom/missing':'preencha nome, e-mail e senha','custom/security-incomplete':'preencha as duas perguntas de segurança'})[c]||c}
@@ -1114,15 +1115,31 @@ async function doCheckin(){let key=today();if(data.checkins.find(x=>x.id===key))
 
 function setTodayMealDate(){document.getElementById('meal-date').value=today();renderMeals()}
 
-const DIET_TEMPLATE=`07:00 | Café da manhã | 3 ovos, 1 banana e café sem açúcar | 430 | 25 | 35 | 18
+/* Valores somados pela tabela TACO (UNICAMP), com os alimentos já prontos. */
+const DIET_TEMPLATE=`07:00 | Café da manhã | 3 ovos cozidos (150 g), 2 fatias de pão integral (50 g), 1 banana (100 g), 200 ml de café sem açúcar | 444 | 26 | 52 | 16
+10:00 | Lanche da manhã | 170 g de iogurte natural, 1 maçã (130 g), 20 g de aveia em flocos | 238 | 10 | 36 | 7
+12:30 | Almoço | 150 g de frango grelhado, 150 g de arroz cozido, 100 g de feijão cozido, 50 g de alface, 50 g de tomate, 10 ml de azeite | 601 | 58 | 58 | 14
+16:00 | Lanche da tarde | 2 fatias de pão integral (50 g), 80 g de frango desfiado, 30 g de queijo minas, 20 g de alface | 335 | 36 | 26 | 10
+20:00 | Jantar | 120 g de patinho grelhado, 300 g de batata cozida, 100 g de brócolis cozido, 50 g de cenoura cozida, 5 ml de azeite | 499 | 49 | 43 | 14`;
+const OLD_DIET_TEMPLATE=`07:00 | Café da manhã | 3 ovos, 1 banana e café sem açúcar | 430 | 25 | 35 | 18
 10:00 | Lanche da manhã | Iogurte natural e 1 fruta | 220 | 12 | 28 | 6
 12:30 | Almoço | 150g de frango, arroz, feijão e salada | 650 | 48 | 72 | 16
 16:00 | Lanche da tarde | Sanduíche integral com frango | 360 | 28 | 40 | 9
 20:00 | Jantar | Carne magra, batata e legumes | 560 | 42 | 55 | 14`;
+/* Quem ainda usa o modelo antigo, sem quantidades, passa a ver o novo. Refeição editada pela pessoa não muda. */
+function upgradeDiet(plan){
+  const past=parseImportedDiet(OLD_DIET_TEMPLATE),next=parseImportedDiet(DIET_TEMPLATE);
+  return plan.map(m=>{const i=past.findIndex(o=>['time','name','items','kcal','prot','carb','fat'].every(k=>String(o[k])===String(m[k])));return i<0?m:{...m,...next[i],id:m.id}});
+}
+const dietToText=plan=>plan.map(m=>[m.time,m.name,m.items,m.kcal||0,m.prot||0,m.carb||0,m.fat||0].join(' | ')).join('\n');
+function dietItems(text){
+  const parts=String(text||'').split(/,\s+(?![^(]*\))/).filter(Boolean);
+  return parts.length>1?`<ul class="diet-foods">${parts.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:`<div class="diet-items">${escapeHtml(text||'Sem descrição')}</div>`;
+}
 
 function openImportDiet(){
   const box=document.getElementById('diet-import-text');
-  if(box && !box.value.trim() && !(data.dietPlan||[]).length)box.value=DIET_TEMPLATE;
+  if(box)box.value=(data.dietPlan||[]).length?dietToText(data.dietPlan):DIET_TEMPLATE;
   const msg=document.getElementById('diet-import-msg');if(msg)msg.textContent='';
   openModal('diet-import-modal');
 }
@@ -1177,7 +1194,7 @@ function renderDietChecklist(){
   const plan=Array.isArray(data.dietPlan)?data.dietPlan:[],date=today(),done=plan.filter(m=>isDietMealDone(date,m.id)).length,pct=plan.length?Math.round(done/plan.length*100):0;
   const text=document.getElementById('diet-progress-text'),percent=document.getElementById('diet-progress-percent');if(text)text.textContent=done+' de '+plan.length;if(percent)percent.textContent=pct+'%';
   if(!plan.length){box.innerHTML=`<div class="empty-state"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="#i-food"></use></svg></div><h3>Nenhuma dieta importada</h3><p class="sub">Importe seu cardápio uma vez. Depois, no dia a dia, basta marcar cada refeição como feita.</p><button class="btn primary" onclick="openImportDiet()">Importar minha dieta</button></div>`;return}
-  box.innerHTML=plan.map(m=>{const checked=isDietMealDone(date,m.id);return `<div class="diet-meal ${checked?'done':''}"><div class="diet-time">${escapeHtml(m.time||'--:--')}</div><div><div class="diet-name">${escapeHtml(m.name||'Refeição')}</div><div class="diet-items">${escapeHtml(m.items||'Sem descrição')}${m.kcal?` · ${escapeHtml(m.kcal)} kcal`:''}</div></div><button class="meal-check" onclick="toggleDietMeal('${escapeAttr(m.id)}')" aria-label="${checked?'Desmarcar':'Marcar'} ${escapeAttr(m.name)}">${checked?ico('check'):''}</button></div>`}).join('');
+  box.innerHTML=plan.map(m=>{const checked=isDietMealDone(date,m.id);return `<div class="diet-meal ${checked?'done':''}"><div class="diet-time">${escapeHtml(m.time||'--:--')}</div><div><div class="diet-name">${escapeHtml(m.name||'Refeição')}</div>${dietItems(m.items)}${m.kcal?`<div class="diet-macros"><strong>${escapeHtml(m.kcal)} kcal</strong>${[['prot','proteína'],['carb','carbo'],['fat','gordura']].filter(([k])=>m[k]).map(([k,l])=>`<span>${escapeHtml(m[k])} g ${l}</span>`).join('')}</div>`:''}</div><button class="meal-check" onclick="toggleDietMeal('${escapeAttr(m.id)}')" aria-label="${checked?'Desmarcar':'Marcar'} ${escapeAttr(m.name)}">${checked?ico('check'):''}</button></div>`}).join('');
 }
 async function saveMeal(){let date=val('meal-date')||today();let id=Date.now().toString();let meal={id,date,time:val('meal-time')||'--:--',name:val('meal-name')||'Refeição',kcal:num('meal-kcal'),prot:num('meal-prot'),carb:num('meal-carb'),fat:num('meal-fat'),note:val('meal-note'),createdAt:Date.now()};await setDoc(doc(db,'users',user.uid,'meals',id),meal);data.meals.push(meal);['meal-name','meal-kcal','meal-prot','meal-carb','meal-fat','meal-note'].forEach(id=>document.getElementById(id).value='');renderAll()}
 async function deleteMeal(id){await deleteDoc(doc(db,'users',user.uid,'meals',id));data.meals=data.meals.filter(x=>x.id!==id);renderAll()}
