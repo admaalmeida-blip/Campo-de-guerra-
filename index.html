@@ -1198,7 +1198,7 @@ function openExerciseLibrary(source=null){
 function closeExerciseLibrary(){
   const modal=document.getElementById('exercise-library-modal'); if(modal)modal.classList.remove('active'); exerciseLibraryTargetRow=null;
 }
-const MUSCLE_GROUPS=['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraço','Quadríceps','Posterior','Glúteos','Adutores','Panturrilhas','Abdômen','Lombar','Pescoço','Cardio','Mobilidade','Futebol'];
+const MUSCLE_GROUPS=['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraço','Quadríceps','Posterior','Glúteos','Adutores','Panturrilhas','Abdômen','Lombar','Pescoço','Cardio','Pliometria','Mobilidade','Futebol'];
 let exercisePageGroup='',libraryGroup='',editingExerciseId=null;
 function customToCatalog(x){return {id:x.id,name:x.name||'Exercício',aliases:[],group:x.group||'Peito',groups:[x.group||'Peito'],muscle:x.muscle||x.group||'',equipment:x.equipment||'Livre',series:x.series||'3',reps:x.reps||'10 reps',rest:normalizeRestValue(x.rest),tip:x.tip||'',demo:x.demo||'',preview:x.demo||'',custom:true}}
 function fullCatalog(){return [...exerciseCatalog,...(data.customExercises||[]).map(customToCatalog)]}
@@ -1210,13 +1210,13 @@ async function loadExerciseCatalog(){
 function filterCatalog(query,group){
   const words=normalizeSearchText(query).split(/\s+/).filter(Boolean);
   return fullCatalog().filter(x=>{
-    if(group==='meus'?!x.custom:group&&x.group!==group)return false;
-    const hay=normalizeSearchText([x.name,x.group,x.muscle,x.equipment,...(x.aliases||[])].join(' '));
+    if(group==='meus'?!x.custom:group&&x.group!==group&&!x.tags?.includes(group))return false;
+    const hay=normalizeSearchText([x.name,x.group,x.muscle,x.equipment,...(x.tags||[]),...(x.aliases||[])].join(' '));
     return words.every(w=>hay.includes(w));
   }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
 function groupChips(active,fn){
-  const have=new Set(fullCatalog().map(x=>x.group));
+  const have=new Set(fullCatalog().flatMap(x=>[x.group,...(x.tags||[])]));
   const opts=[['','Todos'],...MUSCLE_GROUPS.filter(g=>have.has(g)).map(g=>[g,g])];
   if((data.customExercises||[]).length)opts.push(['meus','Meus']);
   return opts.map(([v,l])=>`<button type="button" class="group-chip ${v===active?'active':''}" aria-pressed="${v===active}" onclick="${fn}('${v}')">${escapeHtml(l)}</button>`).join('');
