@@ -186,6 +186,15 @@
   .library-exercise-icon,.row-thumb{background:#0B0E13}.row-thumb{width:52px;height:52px;border-radius:12px;border:1px solid var(--borda);object-fit:contain;flex:0 0 auto}.exercise-row-head h3{flex:1}
   .exercise-demo-stage{background:#0B0E13}.exercise-demo-media{padding:34px 0 6px}#tab-configuracoes a{color:var(--azul2);font-weight:700}
   .library-exercise-name,.library-exercise-meta{display:block}.muscle-row{grid-template-columns:92px 1fr 64px}.muscle-bar{display:flex}.muscle-bar i{border-radius:0}.muscle-bar i.aux{opacity:.38}
+  /* boneco clicável */
+  .body-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--borda);border-radius:16px;background:var(--campo);padding:12px;margin-top:12px}
+  .body-stage{perspective:900px;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;justify-content:center}.body-turner{position:relative;width:min(100%,150px);aspect-ratio:160/396;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}.body-map.turned .body-turner{transform:rotateY(180deg)}
+  .body-face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.body-face.back{transform:rotateY(180deg)}.body-face[inert]{pointer-events:none}
+  .body-base path,.body-base ellipse{fill:var(--card2);stroke:var(--texto2);stroke-width:1.4;stroke-linejoin:round}
+  .body-muscle{cursor:pointer;outline:none}.body-muscle path{fill:rgba(var(--acento),.16);stroke:rgba(var(--acento),.75);stroke-width:1.2;stroke-linejoin:round;transition:fill .18s}.body-muscle:hover path{fill:rgba(var(--acento),.38)}.body-muscle:focus-visible path{stroke:var(--texto);stroke-width:2.4}.body-muscle.active path{fill:var(--azul2);stroke:var(--azul2)}
+  .body-info{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.body-side{font-size:12px;color:var(--texto2)}.body-group{font-size:19px;line-height:1.2}.body-count{font-size:13px;line-height:1.45;color:var(--texto2)}.body-info .btn{min-height:42px}
+  #exercise-page-count,#exercise-library-results{scroll-margin-top:90px}.library-search-wrap{z-index:4}
+  @media(prefers-reduced-motion:reduce){.body-turner{transition:none}}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -208,6 +217,7 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-4 2.6-6 6-6s5.4 2 6 6M15 15c3.4-.3 5.3 1.4 6 4.5"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 5H4v14h6M14 8l4 4-4 4M8 12h10"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></symbol>
@@ -356,6 +366,7 @@
   <section id="tab-exercicios" class="tab-content">
     <div class="screen-heading"><div><div class="screen-eyebrow">Biblioteca</div><h1>EXERCÍCIOS</h1><p class="sub">Toque em um exercício para ver a demonstração e os músculos.</p></div><button class="btn primary" onclick="openExerciseForm()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Novo</button></div>
     <input id="exercise-page-search" class="library-search" type="search" placeholder="Pesquisar exercício, músculo ou equipamento" oninput="renderExercisePage()" autocomplete="off" aria-label="Pesquisar exercício">
+    <div id="exercise-page-body" class="body-map"></div>
     <div id="exercise-page-groups" class="group-filter" role="group" aria-label="Filtrar por grupo muscular"></div>
     <p id="exercise-page-count" class="sub" style="margin:4px 0 12px" aria-live="polite"></p>
     <div id="exercise-page-list" class="exercise-library-results"></div>
@@ -463,7 +474,7 @@
 <div class="modal" id="exercise-library-modal">
   <div class="modal-card" style="max-width:650px">
     <div class="modal-head"><div><div class="tag">BIBLIOTECA</div><h2>ESCOLHER EXERCÍCIO</h2></div><button class="icon-btn" onclick="closeExerciseLibrary()" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
-    <div id="exercise-library-groups" class="group-filter" role="group" aria-label="Filtrar por grupo muscular"></div>
+    <div id="exercise-library-body" class="body-map"></div><div id="exercise-library-groups" class="group-filter" role="group" aria-label="Filtrar por grupo muscular"></div>
     <div class="library-search-wrap"><input id="exercise-library-search" class="library-search" type="search" placeholder="Pesquisar: supino, peito, costas..." oninput="renderExerciseLibrary(this.value)" autocomplete="off"></div>
     <div id="exercise-library-results" class="exercise-library-results"></div>
   </div>
@@ -1215,15 +1226,55 @@ const EXERCISE_EMPTY='<div class="empty-state"><h3>Nenhum exercício encontrado<
 function renderExercisePage(){
   const box=document.getElementById('exercise-page-list');if(!box)return;
   const items=filterCatalog(document.getElementById('exercise-page-search').value,exercisePageGroup);
+  renderBodyMap('exercise-page-body',exercisePageGroup,setExerciseGroup,'exercise-page-count');
   document.getElementById('exercise-page-groups').innerHTML=groupChips(exercisePageGroup,'setExerciseGroup');
   document.getElementById('exercise-page-count').textContent=items.length===1?'1 exercício':items.length+' exercícios';
   box.innerHTML=items.length?items.map(x=>exerciseCard(x,'openExerciseDetail')).join(''):EXERCISE_EMPTY;
+}
+const BODY_SHAPE='M100 56 L109 58 Q113 66 130 69 Q148 73 151 96 L158 148 Q170 172 171 200 Q174 214 167 218 Q159 216 158 201 Q147 178 143 152 L136 114 Q134 142 128 168 Q138 196 138 226 Q137 262 127 290 Q133 324 119 368 Q130 384 122 388 L105 388 Q103 380 107 368 Q101 330 106 290 Q101 250 100 214 Z';
+const BODY_MUSCLES={
+  front:{'Ombros':'M121 70 Q146 71 149 96 Q150 104 144 107 Q133 100 130 86 Z','Peito':'M101 72 L119 71 Q129 84 134 103 Q124 119 101 113 Z','Bíceps':'M137 108 Q148 110 151 122 Q156 138 156 147 L145 150 Q139 130 137 108 Z','Antebraço':'M145 154 L157 151 Q168 174 168 198 L160 200 Q150 178 145 154 Z','Abdômen':'M101 117 Q121 122 132 112 Q132 142 125 168 Q119 194 101 207 Z','Adutores':'M101 214 L114 206 Q113 242 111 276 L106 280 Q101 245 101 214 Z','Quadríceps':'M118 202 Q131 192 135 214 Q138 252 125 286 L114 286 Q116 244 118 202 Z','Panturrilhas':'M108 296 L124 296 Q129 324 117 364 L109 364 Q104 326 108 296 Z'},
+  back:{'Costas':'M101 60 L108 61 Q114 70 121 72 Q131 90 134 110 Q132 138 124 156 L101 149 Z','Ombros':'M124 71 Q146 72 149 96 Q150 104 144 107 Q134 100 131 86 Z','Tríceps':'M137 108 Q148 110 151 122 Q156 138 156 147 L145 150 Q139 130 137 108 Z','Antebraço':'M145 154 L157 151 Q168 174 168 198 L160 200 Q150 178 145 154 Z','Lombar':'M101 153 L123 160 Q124 172 129 184 L101 190 Z','Glúteos':'M101 194 L131 188 Q138 210 135 230 Q117 240 101 230 Z','Posterior':'M103 236 Q118 243 135 234 Q135 262 124 288 L109 288 Q103 262 103 236 Z','Panturrilhas':'M108 296 L124 296 Q132 324 117 364 L109 364 Q102 326 108 296 Z'}
+};
+function bodyFace(side){
+  const half=d=>`<path d="${d}"/><path d="${d}" transform="matrix(-1 0 0 1 200 0)"/>`;
+  return `<svg class="body-face ${side}" viewBox="20 0 160 396" role="group" aria-label="${side==='front'?'Corpo de frente':'Corpo de costas'}"><g class="body-base">${half(BODY_SHAPE)}<ellipse cx="100" cy="30" rx="16" ry="21"/></g>${Object.entries(BODY_MUSCLES[side]).map(([g,d])=>`<g class="body-muscle" role="button" tabindex="0" data-group="${g}" aria-label="${g}">${half(d)}</g>`).join('')}</svg>`;
+}
+function turnBody(map,back){
+  map.classList.toggle('turned',back);
+  map.querySelector('.front').toggleAttribute('inert',back);map.querySelector('.back').toggleAttribute('inert',!back);
+  map.querySelector('.body-side').textContent=back?'De costas':'De frente';map.querySelector('.body-turn span').textContent=back?'Ver de frente':'Ver de costas';
+}
+function renderBodyMap(id,active,setGroup,listId){
+  const map=document.getElementById(id);if(!map)return;
+  if(!map.dataset.ready){
+    map.dataset.ready='1';
+    map.innerHTML=`<div class="body-stage"><div class="body-turner">${bodyFace('front')}${bodyFace('back')}</div></div><div class="body-info"><div class="body-side"></div><strong class="body-group"></strong><p class="body-count"></p><button type="button" class="btn small body-turn">${ico('turn')} <span></span></button><button type="button" class="btn small body-clear">Limpar</button></div>`;
+    let startX=null,swiped=false;const stage=map.querySelector('.body-stage');
+    const pick=e=>{const m=e.target.closest('.body-muscle');if(!m)return;const g=m.dataset.group,off=map.dataset.active===g;setGroup(off?'':g);if(!off)setTimeout(()=>document.getElementById(listId).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),250)};
+    stage.addEventListener('pointerdown',e=>{startX=e.clientX;swiped=false});
+    stage.addEventListener('pointerup',e=>{if(startX!==null&&Math.abs(e.clientX-startX)>40){swiped=true;turnBody(map,!map.classList.contains('turned'))}startX=null});
+    stage.addEventListener('pointercancel',()=>{startX=null});
+    stage.addEventListener('click',e=>{if(swiped){swiped=false;return}pick(e)});
+    stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+    map.querySelector('.body-turn').onclick=()=>turnBody(map,!map.classList.contains('turned'));
+    map.querySelector('.body-clear').onclick=()=>setGroup('');
+    turnBody(map,false);
+  }
+  const changed=map.dataset.active!==active;map.dataset.active=active;
+  if(changed&&active){const back=map.classList.contains('turned');if(!BODY_MUSCLES[back?'back':'front'][active]&&BODY_MUSCLES[back?'front':'back'][active])turnBody(map,!back)}
+  map.querySelectorAll('.body-muscle').forEach(m=>{const on=m.dataset.group===active;m.classList.toggle('active',on);m.setAttribute('aria-pressed',on)});
+  const n=active?filterCatalog('',active).length:0;
+  map.querySelector('.body-group').textContent=active==='meus'?'Meus exercícios':active||'Toque em um músculo';
+  map.querySelector('.body-count').textContent=active?n+(n===1?' exercício':' exercícios'):'Arraste o boneco para o lado para girar.';
+  map.querySelector('.body-clear').classList.toggle('hidden',!active);
 }
 function setExerciseGroup(g){exercisePageGroup=g;renderExercisePage()}
 function setLibraryGroup(g){libraryGroup=g;renderExerciseLibrary(document.getElementById('exercise-library-search').value)}
 function renderExerciseLibrary(query=''){
   const box=document.getElementById('exercise-library-results');if(!box)return;
   const items=filterCatalog(query,libraryGroup),chips=document.getElementById('exercise-library-groups');
+  renderBodyMap('exercise-library-body',libraryGroup,setLibraryGroup,'exercise-library-results');
   if(chips)chips.innerHTML=groupChips(libraryGroup,'setLibraryGroup');
   box.innerHTML=items.length?items.map(x=>exerciseCard(x,'selectExerciseFromLibrary')).join(''):EXERCISE_EMPTY;
 }
