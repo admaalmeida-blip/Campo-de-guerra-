@@ -205,9 +205,14 @@
   .auth-main{min-height:54px;margin-top:6px;border-radius:12px;font-size:17px;box-shadow:none}.auth-main.ghost{margin-top:12px;background:rgba(10,10,12,.55);border-color:#5A4C43;color:var(--texto)}.auth-main:disabled{opacity:.65;cursor:default;transform:none}
   .auth-link{border:0;background:none;padding:12px 4px;min-height:44px;font:inherit;font-weight:700;color:var(--texto);text-decoration:underline;text-decoration-color:#FF7A22;text-underline-offset:4px;cursor:pointer}.auth-link.quiet{display:block;margin:4px auto 0;padding:12px 18px;font-size:14px;font-weight:500;color:var(--texto2);text-decoration:none}.auth-link:focus-visible{outline:2px solid #FF7A22;border-radius:8px}.auth-swap{margin:8px 0 0;text-align:center;font-size:15px;color:var(--texto2)}.auth-box .auth-error{margin:0 0 10px;line-height:1.45}.auth-box .auth-error:empty{display:none}
   /* corpo */
-  #tab-corpo .card{scroll-margin-top:90px}.goal-big{display:block;font-family:'Bebas Neue';font-weight:400;font-size:58px;line-height:.95;color:var(--azul2)}.goal-head p{margin:4px 0 22px;font-size:16px;color:var(--texto)}.bmi-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:10px}.bmi-bar{position:relative;display:flex;gap:3px;height:12px}.bmi-bar i{background:var(--borda);border-radius:3px}.bmi-bar i.ok{background:var(--ok)}.bmi-bar b{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--texto);box-shadow:0 0 0 3px var(--card)}.bmi-scale{position:relative;height:18px;margin-top:8px;font-size:12px;color:var(--texto2)}.bmi-scale span{position:absolute;transform:translateX(-50%)}
-  .goal-rows{margin:18px 0 0}.goal-rows div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--borda);font-size:15px}.goal-rows dt{color:var(--texto2);flex:0 0 auto}.goal-rows dd{margin:0;text-align:right;font-weight:700}.goal-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--texto2)}
-  .body-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px;max-width:640px}.body-form .field{min-width:0}.body-form input{width:100%;min-width:0}.body-diff{font-size:13px;font-weight:400;color:var(--texto2);margin-left:6px}#weight-list{margin-top:14px}#weight-msg:not(:empty),#measure-msg:not(:empty),#body-height-msg:not(:empty){margin:0 0 12px}.body-more{margin-top:14px}.body-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--azul2)}.measure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px 12px}.measure-grid span{display:block;font-size:13px;color:var(--texto2)}.measure-grid strong{display:block;font-size:20px;margin:2px 0}.measure-grid .body-diff{margin:0}
+  .body-head{align-items:center}.body-head h1{margin:0}.body-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}.body-grid .card{margin:0;min-width:0;display:flex;flex-direction:column}#body-weight,#body-measures{scroll-margin-top:90px}.body-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.body-grid h2{margin:0;font-family:'DM Sans';font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--texto)}
+  .body-imc{text-align:center;background:radial-gradient(90% 70% at 50% 0,rgba(var(--acento),.13),transparent 72%),var(--card)}.imc-gauge{display:block;width:100%;max-width:340px;margin:0 auto;overflow:visible}.imc-gauge path{fill:none;stroke:var(--borda);stroke-width:16}.imc-gauge path.ok{stroke:var(--ok)}.imc-gauge circle{fill:var(--texto);stroke:var(--card);stroke-width:5}.imc-gauge text{fill:var(--texto2);font:500 12px 'DM Sans';text-anchor:middle}.imc-gauge text.ok{fill:var(--texto);font-weight:700;text-anchor:end}.imc-gauge text.n{font:400 70px 'Bebas Neue';fill:var(--texto)}.imc-gauge text.c{font-size:15px;font-weight:700}.imc-head{margin-top:14px}.imc-head strong{display:block;font-family:'Bebas Neue';font-weight:400;font-size:46px;line-height:1;color:var(--azul2)}.imc-head p{margin:4px 0 0;color:var(--texto2);font-size:15px}
+  .path-stops{list-style:none;margin:10px 0 20px;padding:0;display:flex}.path-stops li{flex:1;position:relative;text-align:center;min-width:0}.path-stops li:not(:last-child):after{content:'';position:absolute;top:10px;left:calc(50% + 16px);right:calc(-50% + 16px);height:2px;background:var(--borda)}.path-stops i{display:block;width:22px;height:22px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--texto2);box-sizing:border-box}.path-stops .now i{border:6px solid var(--azul2);background:var(--texto)}.path-stops li:last-child i{border-color:var(--ok)}.path-stops span{display:block;font-size:13px;color:var(--texto2)}.path-stops strong{display:block;font-size:22px;line-height:1.3}.path-stops small{font-size:13px;font-weight:500}.path-stops em{font-style:normal;font-size:13px;color:var(--texto2)}.path-text,.waist-text{margin:auto 0 0;font-size:14px;line-height:1.55;color:var(--texto2)}.path-text strong,.waist-text strong{color:var(--texto)}.waist-text{margin:0}.body-card-head .btn{box-shadow:none}.waist-text .ico{color:var(--ok);vertical-align:-3px}
+  .body-number{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 7px}.body-number strong{font-family:'Bebas Neue';font-weight:400;font-size:54px;line-height:1}.body-number span{font-size:16px;color:var(--texto2)}.body-number em{margin-left:auto;font-style:normal;font-size:13px;color:var(--texto2)}.weight-chart{margin-top:12px;touch-action:pan-y;cursor:crosshair}.weight-chart svg{display:block;width:100%;overflow:visible}.weight-chart .line{fill:none;stroke:var(--azul2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.weight-chart .area{fill:rgba(var(--acento),.10)}.weight-chart circle{fill:var(--azul2);stroke:var(--card);stroke-width:2}.chart-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--texto2);margin-top:6px;min-height:18px}.chart-foot strong{color:var(--texto)}.chart-empty{margin:12px 0;font-size:14px;line-height:1.5;color:var(--texto2)}
+  .waist-bar{position:relative;height:12px;border-radius:6px;background:var(--borda);margin:26px 0 18px}.waist-bar i{display:block;height:100%;border-radius:6px;background:var(--azul2)}.waist-bar b{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--ok);box-shadow:0 0 0 2px var(--card)}
+  .measure-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.measure-tile{text-align:left;font:inherit;color:var(--texto);border:1px solid var(--borda);border-radius:16px;background:var(--card);padding:16px;cursor:pointer;min-width:0}.measure-tile:hover,.measure-tile:focus-visible{border-color:var(--azul2);outline:none}.measure-tile span{display:block;font-size:14px;font-weight:700;color:var(--texto2)}.measure-tile strong{display:block;font-family:'Bebas Neue';font-weight:400;font-size:38px;line-height:1.15}.measure-tile strong.none{color:var(--texto2)}.measure-tile small{font:500 14px 'DM Sans';color:var(--texto2)}.measure-tile em{font-style:normal;font-size:13px;color:var(--texto2)}
+  .goal-note{margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--texto2)}.body-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}.body-form .field{min-width:0}.body-form input{width:100%;min-width:0}.body-diff{font-size:13px;font-weight:400;color:var(--texto2);margin-left:6px}.body-more{margin-top:10px}.body-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--azul2)}#weight-msg:not(:empty),#measure-msg:not(:empty),#body-height-msg:not(:empty){margin:0 0 12px}
+  @media(max-width:760px){.body-grid{grid-template-columns:1fr;gap:12px}.measure-tiles{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -362,15 +367,16 @@
 
 
 
-  <section id="tab-corpo" class="tab-content"><div class="screen-heading"><div><h1>SEU CORPO</h1></div></div>
-    <div class="card" id="body-goal"></div>
-    <div class="card" id="body-weight"><h2><span>PESO</span></h2>
-      <div class="body-form"><div class="field"><label for="weight-value">Peso (kg)</label><input id="weight-value" type="number" inputmode="decimal" step="0.1" placeholder="87.5"></div><div class="field"><label for="weight-date">Data</label><input id="weight-date" type="date"></div></div>
-      <div id="weight-msg" aria-live="polite"></div><button class="btn primary" onclick="saveWeight()">Salvar peso</button><div id="weight-list"></div></div>
-    <div class="card" id="body-measures"><h2><span>MEDIDAS</span></h2><div id="measure-now"></div>
-      <details class="body-more" id="measure-form"><summary>Anotar medidas</summary><div class="body-form"><div class="field"><label for="measure-date">Data</label><input id="measure-date" type="date"></div><div class="field"><label for="measure-waist">Cintura (cm)</label><input id="measure-waist" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-chest">Peito (cm)</label><input id="measure-chest" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-hip">Quadril (cm)</label><input id="measure-hip" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-thigh">Coxa (cm)</label><input id="measure-thigh" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-arm">Braço (cm)</label><input id="measure-arm" type="number" inputmode="decimal" step="0.1" min="0"></div></div><div id="measure-msg" aria-live="polite"></div><button class="btn primary" onclick="saveMeasure()">Salvar medidas</button></details>
-      <div id="measure-list"></div></div>
-    <div class="card"><h2><span>ALTURA</span></h2><div class="body-form"><div class="field"><label for="body-height-input">Altura (m)</label><input id="body-height-input" type="number" inputmode="decimal" step="0.01" placeholder="1.68"></div></div><div id="body-height-msg" aria-live="polite"></div><button class="btn" onclick="saveBodyHeight()">Salvar altura</button></div>
+  <section id="tab-corpo" class="tab-content">
+    <div class="screen-heading body-head"><h1>SEU CORPO</h1><button class="btn small" id="body-height-chip" onclick="openBodyForm('height-modal','body-height-input')">Altura</button></div>
+    <div class="body-grid">
+      <div class="card body-imc" id="body-goal"></div>
+      <div class="card body-path" id="body-path"></div>
+      <div class="card" id="body-weight"></div>
+      <div class="card" id="body-waist"></div>
+    </div>
+    <div id="body-measures"><div class="section-title">MEDIDAS</div><div class="measure-tiles" id="measure-now"></div><div id="measure-list"></div></div>
+    <p class="goal-note" id="body-note"></p>
   </section>
 
   <section id="tab-diario" class="tab-content"><div class="section-title">DIÁRIO DE TREINOS</div><div class="card"><h2><span>REGISTROS FINALIZADOS</span></h2><div id="session-list"></div></div></section>
@@ -532,6 +538,10 @@
 
 
 <div class="modal" id="schedule-modal"><div class="modal-card"><div class="modal-head"><h2>AGENDA DE TREINO</h2><button class="icon-btn" onclick="closeModal('schedule-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="sub">Marque os dias em que você treina e escolha o treino de cada um. Os outros dias ficam como descanso.</p><div class="schedule-days" id="schedule-days"></div><div id="schedule-cards" class="day-cards"></div><div id="schedule-msg" class="msg" aria-live="polite"></div><button class="btn primary full" onclick="saveTrainingSchedule()">Salvar agenda</button></div></div>
+
+<div class="modal" id="weight-modal"><div class="modal-card" style="max-width:480px"><div class="modal-head"><h2>ANOTAR PESO</h2><button class="icon-btn" onclick="closeModal('weight-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><div class="body-form"><div class="field"><label for="weight-value">Peso (kg)</label><input id="weight-value" type="number" inputmode="decimal" step="0.1" placeholder="87.5"></div><div class="field"><label for="weight-date">Data</label><input id="weight-date" type="date"></div></div><div id="weight-msg" aria-live="polite"></div><button class="btn primary full" onclick="saveWeight()">Salvar peso</button></div></div>
+<div class="modal" id="measure-modal"><div class="modal-card" style="max-width:480px"><div class="modal-head"><h2>ANOTAR MEDIDAS</h2><button class="icon-btn" onclick="closeModal('measure-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="sub" style="margin-top:0">Preencha só as que você mediu.</p><div class="body-form"><div class="field"><label for="measure-waist">Cintura (cm)</label><input id="measure-waist" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-chest">Peito (cm)</label><input id="measure-chest" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-hip">Quadril (cm)</label><input id="measure-hip" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-thigh">Coxa (cm)</label><input id="measure-thigh" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-arm">Braço (cm)</label><input id="measure-arm" type="number" inputmode="decimal" step="0.1" min="0"></div><div class="field"><label for="measure-date">Data</label><input id="measure-date" type="date"></div></div><div id="measure-msg" aria-live="polite"></div><button class="btn primary full" onclick="saveMeasure()">Salvar medidas</button></div></div>
+<div class="modal" id="height-modal"><div class="modal-card" style="max-width:480px"><div class="modal-head"><h2>SUA ALTURA</h2><button class="icon-btn" onclick="closeModal('height-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><div class="field"><label for="body-height-input">Altura (m)</label><input id="body-height-input" type="number" inputmode="decimal" step="0.01" placeholder="1.68"></div><div id="body-height-msg" aria-live="polite"></div><button class="btn primary full" onclick="saveBodyHeight()">Salvar altura</button></div></div>
 
 <div class="modal" id="cardio-modal"><div class="modal-card" style="max-width:520px"><div class="modal-head"><h2>CARDIO NO FIM</h2><button class="icon-btn" onclick="closeModal('cardio-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="sub" id="cardio-workout"></p>
   <div class="field"><label>Incluir cardio</label><div class="seg" id="cardio-on" role="group" aria-label="Incluir cardio"></div></div>
@@ -874,8 +884,8 @@ async function saveBodyHeight(){
     if(!h || h<0.8 || h>2.5) throw new Error('Informe uma altura válida. Ex.: 1,68');
     data.height=h;
     await setDoc(ref(['profile','main']),{height:h,updatedAt:serverTimestamp()},{merge:true});
-    renderBody();
-    if(msg){msg.className='oktxt';msg.textContent='Altura salva. IMC atualizado.'}
+    renderBody();renderMeasures();
+    if(msg){msg.textContent='';closeModal('height-modal')}
   }catch(e){if(msg){msg.className='auth-error';msg.textContent=e.message||'Erro ao salvar altura.'}}
 }
 function renderGoalUI(){let p=profile()||goalProfiles.futebol;let objective=Array.isArray(p.objective)&&p.objective.length?p.objective:goalProfiles.futebol.objective;let menuGoal=(p.short||'OBJETIVO').replace(/^DE\s+/,'');let drawerGoal=document.getElementById('drawer-goal-title');if(drawerGoal)drawerGoal.textContent=menuGoal;let appbarGoal=document.getElementById('appbar-goal-name');if(appbarGoal)appbarGoal.textContent=menuGoal;let title=document.getElementById('app-title-goal');if(title)title.textContent=p.short;let sub=document.getElementById('app-subtitle');if(sub)sub.textContent=p.subtitle;let card=document.getElementById('goal-card-title');if(card)card.textContent=p.title;let labels=document.getElementById('goal-labels');if(labels)labels.innerHTML=`<span>Início</span><span>Mês 2 – Base</span><span>Mês 4 – Evolução</span><span>${escapeHtml(p.final)}</span>`;let wt=document.getElementById('workouts-title');if(wt)wt.textContent=p.tab;let ot=document.getElementById('objective-title');if(ot)ot.textContent='OBJETIVO: '+p.title;let oc=document.getElementById('objective-content');if(oc){oc.innerHTML=objective.map(x=>`<div class="card"><h2>${escapeHtml(x[0])}</h2><p class="sub">${escapeHtml(x[1])}</p></div>`).join('')+(data.goalNote?`<div class="card"><h2><span>META PESSOAL</span></h2><p class="sub">${escapeHtml(data.goalNote)}</p></div>`:'')}}
@@ -1159,15 +1169,37 @@ async function saveWeight(){
   if(value<20||value>400){msg.className='auth-error';msg.textContent='Coloque um peso válido. Ex.: 87.5';return}
   try{
     await setDoc(doc(db,'users',user.uid,'weights',date),{date,value,updatedAt:serverTimestamp()});data.weights=data.weights.filter(x=>x.id!==date);data.weights.push({id:date,date,value});
-    document.getElementById('weight-value').value='';renderAll();msg.className='oktxt';msg.textContent='Peso salvo.';
+    document.getElementById('weight-value').value='';renderAll();closeModal('weight-modal');
   }catch(e){msg.className='auth-error';msg.textContent='Não consegui salvar: '+friendly(e.code||e.message)}
 }
 const kgText=n=>(Math.round(n*10)/10).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const diffText=(n,unit)=>Math.abs(n)<.05?'igual':`${n>0?'+':'−'}${kgText(Math.abs(n))} ${unit}`;
 const byDate=list=>[...list].sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+function openBodyForm(id,focus){['weight-msg','measure-msg','body-height-msg'].forEach(x=>document.getElementById(x).textContent='');['weight-date','measure-date'].forEach(x=>document.getElementById(x).value=today());openModal(id);document.getElementById(focus)?.focus()}
+window.openBodyForm=openBodyForm;
+/* Curva do peso: uma linha só, na cor do tema. Tocar mostra o peso do dia. */
+let weightPoints=[];
+function weightChart(list){
+  const pts=[...list].reverse().map(w=>({d:w.date||w.id,v:Number(w.value)||0,t:new Date((w.date||w.id)+'T12:00:00').getTime()})).filter(p=>p.v&&p.t);weightPoints=pts;
+  if(pts.length<2)return '<p class="chart-empty">Anote mais um peso para ver sua curva aqui.</p>';
+  const W=320,H=96,vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),pad=Math.max(.5,(hi-lo)*.15),t0=pts[0].t,span=pts.at(-1).t-t0||1;
+  pts.forEach(p=>{p.x=8+(p.t-t0)/span*(W-16);p.y=8+(hi+pad-p.v)/(hi-lo+2*pad)*(H-16)});
+  const path=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(''),end=pts.at(-1);
+  return `<div class="weight-chart" onpointermove="readWeight(event)" onpointerdown="readWeight(event)" onpointerleave="readWeight()"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peso de ${kgText(pts[0].v)} kg em ${escapeAttr(brDate(pts[0].d))} para ${kgText(end.v)} kg em ${escapeAttr(brDate(end.d))}"><path class="area" d="${path}L${end.x} ${H}L${pts[0].x} ${H}Z"/><path class="line" d="${path}"/><circle id="weight-dot" cx="${end.x}" cy="${end.y}" r="5"/></svg></div><div class="chart-foot"><span>${escapeHtml(brDate(pts[0].d).slice(0,5))}</span><strong id="weight-read"></strong><span>${escapeHtml(brDate(end.d).slice(0,5))}</span></div>`;
+}
+function readWeight(e){
+  const dot=document.getElementById('weight-dot'),out=document.getElementById('weight-read');if(!dot||!weightPoints.length)return;
+  let p=weightPoints.at(-1);
+  if(e){const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320;p=weightPoints.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a)}
+  dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);out.textContent=e?`${brDate(p.d).slice(0,5)}: ${kgText(p.v)} kg`:'';
+}
+window.readWeight=readWeight;
 function renderWeights(){
-  const list=byDate(data.weights),row=(w,i)=>`<div class="item"><span>${escapeHtml(brDate(w.date))}</span><span><strong>${escapeHtml(kgText(Number(w.value)||0))} kg</strong>${list[i+1]?` <small class="body-diff">${diffText(w.value-list[i+1].value,'kg')}</small>`:''}</span></div>`;
-  document.getElementById('weight-list').innerHTML=!list.length?'':list.slice(0,3).map(row).join('')+(list.length>3?`<details class="body-more"><summary>Ver todos (${list.length})</summary>${list.slice(3).map((w,i)=>row(w,i+3)).join('')}</details>`:'');
+  const list=byDate(data.weights),w=Number(latestWeightValue())||0,first=list.at(-1),diff=list.length>1?list[0].value-first.value:0;
+  const row=(x,i)=>`<div class="item"><span>${escapeHtml(brDate(x.date))}</span><span><strong>${escapeHtml(kgText(Number(x.value)||0))} kg</strong>${list[i+1]?` <small class="body-diff">${diffText(x.value-list[i+1].value,'kg')}</small>`:''}</span></div>`;
+  document.getElementById('body-weight').innerHTML=`<div class="body-card-head"><h2>Peso</h2><button class="btn small primary" onclick="openBodyForm('weight-modal','weight-value')">${ico('plus')} Anotar</button></div>
+    <div class="body-number"><strong>${w?kgText(w):'--'}</strong><span>kg</span>${list.length>1?`<em>${diffText(diff,'kg')} desde ${escapeHtml(brDate(first.date).slice(0,5))}</em>`:''}</div>${weightChart(list)}
+    ${list.length?`<details class="body-more"><summary>Ver anotações</summary>${list.map(row).join('')}</details>`:''}`;
 }
 const MEASURES=[['waist','Cintura'],['chest','Peito'],['hip','Quadril'],['thigh','Coxa'],['arm','Braço']];
 async function saveMeasure(){
@@ -1178,14 +1210,19 @@ async function saveMeasure(){
   const m={id:date,date};MEASURES.forEach(([k])=>m[k]=val('measure-'+k)?num('measure-'+k):old[k]||0);
   try{
     await setDoc(doc(db,'users',user.uid,'measures',date),m);data.measures=data.measures.filter(x=>x.id!==date);data.measures.push(m);
-    MEASURES.forEach(([k])=>document.getElementById('measure-'+k).value='');renderAll();msg.className='oktxt';msg.textContent='Medidas salvas.';
+    MEASURES.forEach(([k])=>document.getElementById('measure-'+k).value='');renderAll();closeModal('measure-modal');
   }catch(e){fail('Não consegui salvar: '+friendly(e.code||e.message))}
 }
 function measureSeries(k){return byDate(data.measures).filter(m=>Number(m[k])>0)}
+function measureChange(s,k){return s.length>1?`${diffText(s[0][k]-s.at(-1)[k],'cm')} desde ${escapeHtml(brDate(s.at(-1).date).slice(0,5))}`:`em ${escapeHtml(brDate(s[0].date).slice(0,5))}`}
 function renderMeasures(){
-  const list=byDate(data.measures),now=MEASURES.map(([k,l])=>[k,l,measureSeries(k)]).filter(x=>x[2].length);
-  document.getElementById('measure-now').innerHTML=now.length?`<div class="measure-grid">${now.map(([k,l,s])=>`<div><span>${l}</span><strong>${kgText(Number(s[0][k]))} cm</strong><small class="body-diff">${s.length>1?`${diffText(s[0][k]-s[s.length-1][k],'cm')} desde ${escapeHtml(brDate(s[s.length-1].date).slice(0,5))}`:escapeHtml(brDate(s[0].date))}</small></div>`).join('')}</div>`:'<p class="sub">Anote a cintura e acompanhe junto com o IMC.</p>';
-  document.getElementById('measure-list').innerHTML=list.length>1?`<details class="body-more"><summary>Ver histórico (${list.length})</summary>${list.map(m=>`<div class="item"><span>${escapeHtml(brDate(m.date))}</span><div class="chips">${MEASURES.filter(([k])=>Number(m[k])>0).map(([k,l])=>`<span class="chip">${l} ${escapeHtml(m[k])}</span>`).join('')}</div></div>`).join('')}</details>`:'';
+  const list=byDate(data.measures),h=Number(data.height)||0,max=Math.floor(h*50),waist=measureSeries('waist'),v=Number(waist[0]?.waist)||0,over=v&&max?v-max:0;
+  const top=max?Math.max(v,max)*1.15:1;
+  document.getElementById('body-waist').innerHTML=`<div class="body-card-head"><h2>Cintura</h2><button class="btn small primary" onclick="openBodyForm('measure-modal','measure-waist')">${ico('plus')} Anotar</button></div>
+    ${v?`<div class="body-number"><strong>${kgText(v)}</strong><span>cm</span><em>${measureChange(waist,'waist')}</em></div>`:'<p class="chart-empty">Meça na altura do umbigo, sem apertar a fita.</p>'}
+    ${v&&max?`<div class="waist-bar" role="img" aria-label="Cintura ${kgText(v)} cm, ideal até ${max} cm"><i style="width:${v/top*100}%"></i><b style="left:${max/top*100}%"></b></div><p class="waist-text">${over>0?`Faltam <strong>${kgText(over)} cm</strong> para o ideal, que é até ${max} cm.`:`${ico('check')} Dentro do ideal, que é até ${max} cm.`}</p>`:max?`<p class="waist-text">Para a sua altura, o ideal é até <strong>${max} cm</strong>.</p>`:''}`;
+  document.getElementById('measure-now').innerHTML=MEASURES.slice(1).map(([k,l])=>{const s=measureSeries(k);return `<button type="button" class="measure-tile" onclick="openBodyForm('measure-modal','measure-${k}')"><span>${l}</span>${s.length?`<strong>${kgText(Number(s[0][k]))}<small> cm</small></strong><em>${measureChange(s,k)}</em>`:`<strong class="none">--</strong><em>Toque para anotar</em>`}</button>`}).join('');
+  document.getElementById('measure-list').innerHTML=list.length?`<details class="body-more"><summary>Ver anotações</summary>${list.map(m=>`<div class="item"><span>${escapeHtml(brDate(m.date))}</span><div class="chips">${MEASURES.filter(([k])=>Number(m[k])>0).map(([k,l])=>`<span class="chip">${l} ${escapeHtml(m[k])}</span>`).join('')}</div></div>`).join('')}</details>`:'';
 }
 function latestWeightValue(){let latest=[...data.weights].sort((a,b)=>b.id.localeCompare(a.id))[0];return latest?.value||data.initialWeight||0}
 function bmiClass(imc){if(!imc)return 'Complete o perfil';if(imc<18.5)return 'Abaixo do peso';if(imc<25)return 'Peso normal';if(imc<30)return 'Sobrepeso';if(imc<35)return 'Obesidade grau I';if(imc<40)return 'Obesidade grau II';return 'Obesidade grau III'}
@@ -1197,23 +1234,26 @@ function bodyGoal(w,h){
   const imc=w/(h*h),max=Math.floor(24.9*h*h*10)/10,min=Math.ceil(18.5*h*h*10)/10,step=BMI_STEPS.find(([v])=>imc>=v);
   return {imc,min,max,lose:imc>=25?w-max:0,gain:imc<18.5?min-w:0,step:step&&step[0]>25?{name:step[1],kg:w-Math.floor((step[0]-.1)*h*h*10)/10}:null};
 }
+const imcText=n=>n.toFixed(1).replace('.',',');
+function imcGauge(imc){
+  const cx=160,cy=148,r=118,at=(v,rr=r)=>{const a=Math.PI*(1-(Math.min(45,Math.max(15,v))-15)/30);return [cx+rr*Math.cos(a),cy-rr*Math.sin(a)].map(n=>n.toFixed(1)).join(' ')};
+  const arc=([a,b,c])=>`<path class="${c}" d="M${at(a+.12)}A${r} ${r} 0 0 1 ${at(b-.12)}"/>`,[mx,my]=at(imc).split(' '),label=(v,s,c='')=>{const [x,y]=at(v,r+20).split(' ');return `<text x="${x}" y="${y}" class="${c}">${s}</text>`};
+  return `<svg class="imc-gauge" viewBox="0 0 320 166" role="img" aria-label="IMC ${imcText(imc)}, ${escapeAttr(bmiClass(imc))}. O ideal é de 18,5 a 24,9.">${[[15,18.5,''],[18.5,25,'ok'],[25,30,''],[30,35,''],[35,40,''],[40,45,'']].map(arc).join('')}${label(21.7,'ideal','ok')}${label(30,'30')}${label(35,'35')}${label(40,'40')}<circle cx="${mx}" cy="${my}" r="13"/><text x="160" y="60">IMC</text><text x="160" y="122" class="n">${imcText(imc)}</text><text x="160" y="148" class="c">${escapeHtml(bmiClass(imc))}</text></svg>`;
+}
 function renderBody(){
-  const w=Number(latestWeightValue())||0,h=Number(data.height)||0,g=bodyGoal(w,h),box=document.getElementById('body-goal'),input=document.getElementById('body-height-input');
+  const w=Number(latestWeightValue())||0,h=Number(data.height)||0,g=bodyGoal(w,h),box=document.getElementById('body-goal'),path=document.getElementById('body-path'),input=document.getElementById('body-height-input');
   if(input&&!input.matches(':focus'))input.value=h?h.toFixed(2):'';
   renderPhysicalSettings();if(!box)return;
-  if(!g){box.innerHTML='<h2><span>SEU IMC</span></h2><p class="sub">Coloque seu peso e sua altura aqui embaixo para ver quanto falta para o ideal.</p>';return}
-  const first=byDate(data.weights).at(-1),lost=first?w-first.value:0,waist=measureSeries('waist')[0],waistMax=Math.floor(h*50),pos=Math.min(98,Math.max(2,(g.imc-15)/30*100));
-  const head=g.lose?`<strong class="goal-big">Perder ${kgText(g.lose)} kg</strong><p>para chegar ao IMC ideal</p>`:g.gain?`<strong class="goal-big">Ganhar ${kgText(g.gain)} kg</strong><p>para chegar ao IMC ideal</p>`:'<strong class="goal-big">No ideal</strong><p>seu peso está na faixa certa para a sua altura</p>';
-  const rows=[['Peso hoje',`${kgText(w)} kg`],['Peso ideal',`de ${kgText(g.min)} a ${kgText(g.max)} kg`]];
-  if(g.step)rows.push(['Primeira meta',`perder ${kgText(g.step.kg)} kg e sair da ${g.step.name}`]);
-  if(first&&data.weights.length>1&&Math.abs(lost)>=.05)rows.push([`Desde ${brDate(first.date).slice(0,5)}`,diffText(lost,'kg')]);
-  if(waist)rows.push(['Cintura',`${kgText(Number(waist.waist))} cm, ${waist.waist<=waistMax?'dentro do ideal':`ideal até ${waistMax} cm`}`]);
-  box.innerHTML=`<div class="goal-head">${head}</div>
-    <div class="bmi-line"><span>IMC <strong>${g.imc.toFixed(1).replace('.',',')}</strong></span><span>${escapeHtml(bmiClass(g.imc))}</span></div>
-    <div class="bmi-bar" role="img" aria-label="IMC ${g.imc.toFixed(1).replace('.',',')}, ${escapeAttr(bmiClass(g.imc))}"><i style="flex:3.5"></i><i class="ok" style="flex:6.5"></i><i style="flex:5"></i><i style="flex:5"></i><i style="flex:5"></i><i style="flex:5"></i><b style="left:${pos}%"></b></div>
-    <div class="bmi-scale" aria-hidden="true"><span style="left:${3.5/30*100}%">18,5</span><span style="left:${10/30*100}%">25</span><span style="left:50%">30</span><span style="left:${20/30*100}%">35</span><span style="left:${25/30*100}%">40</span></div>
-    <dl class="goal-rows">${rows.map(([a,b])=>`<div><dt>${escapeHtml(a)}</dt><dd>${escapeHtml(b)}</dd></div>`).join('')}</dl>
-    <p class="goal-note">Vale para adultos. O IMC não separa músculo de gordura, por isso olhe também a cintura.${g.imc>=30||g.imc<18.5?' Médico ou nutricionista ajuda a chegar lá com segurança.':''}</p>`;
+  document.getElementById('body-height-chip').textContent=h?`Altura ${h.toFixed(2).replace('.',',')} m`:'Colocar altura';
+  path.classList.toggle('hidden',!g);document.getElementById('body-note').textContent='';
+  if(!g){box.innerHTML=`<h2>Seu IMC</h2><p class="sub">Falta ${!h&&!w?'seu peso e sua altura':h?'seu peso':'sua altura'} para mostrar quanto falta para o ideal.</p><button class="btn primary" onclick="${h?"openBodyForm('weight-modal','weight-value')":"openBodyForm('height-modal','body-height-input')"}">${h?'Anotar peso':'Colocar altura'}</button>`;return}
+  const miss=g.lose||g.gain;
+  box.innerHTML=`${imcGauge(g.imc)}<div class="imc-head">${miss?`<strong>${g.lose?'Perder':'Ganhar'} ${kgText(miss)} kg</strong><p>para chegar ao IMC ideal</p>`:'<strong>Você está no ideal</strong><p>Agora é manter.</p>'}</div>`;
+  const stops=[['Hoje',w,'']];
+  if(g.lose){if(g.step)stops.push(['1ª meta',w-g.step.kg,`−${kgText(g.step.kg)} kg`,`Sair da ${g.step.name}`]);stops.push(['Ideal',g.max,`−${kgText(g.lose)} kg`])}
+  else if(g.gain)stops.push(['Ideal',g.min,`+${kgText(g.gain)} kg`]);
+  path.innerHTML=`<div class="body-card-head"><h2>${miss?'Seu caminho':'Sua faixa'}</h2></div>${miss?`<ol class="path-stops">${stops.map(([l,v,d],i)=>`<li class="${i?'':'now'}"><i></i><span>${l}</span><strong>${kgText(v)}<small> kg</small></strong><em>${d||'&nbsp;'}</em></li>`).join('')}</ol>`:''}<p class="path-text">${g.step?`A primeira meta já tira você da ${escapeHtml(g.step.name)}. `:''}Para a sua altura, o peso ideal vai de <strong>${kgText(g.min)}</strong> a <strong>${kgText(g.max)}&nbsp;kg</strong>.</p>`;
+  document.getElementById('body-note').textContent='Vale para adultos. O IMC não separa músculo de gordura, por isso olhe também a cintura.'+(g.imc>=30||g.imc<18.5?' Médico ou nutricionista ajuda a chegar lá com segurança.':'');
 }
 function renderWorkouts(){
   let box=document.getElementById('workout-list');
@@ -2268,7 +2308,7 @@ async function importFullBackup(event){
 }
 async function changePassword(){let msg=document.getElementById('reset-msg');try{msg.className='';msg.textContent='';let cred=EmailAuthProvider.credential(val('reset-email'),val('reset-current'));await reauthenticateWithCredential(user,cred);await updatePassword(user,val('reset-new'));msg.className='oktxt';msg.textContent='Senha alterada com sucesso.'}catch(e){msg.className='error';msg.textContent='Erro: '+friendly(e.code)}}
 const BODY_PARTS={peso:'body-weight',medidas:'body-measures'};
-function switchTab(id){const part=BODY_PARTS[id];if(part)id='corpo';const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',corpo:'Corpo',diario:'Histórico de treinos',situacao:'Situação atual',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')renderExercisePage();if(id==='configuracoes')refreshUndoRestart();if(id==='admin')loadAdminProfiles();closeDrawer();if(part){if(part==='body-measures')document.getElementById('measure-form').open=true;document.getElementById(part).scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'}) }
+function switchTab(id){const part=BODY_PARTS[id];if(part)id='corpo';const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',corpo:'Corpo',diario:'Histórico de treinos',situacao:'Situação atual',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')renderExercisePage();if(id==='configuracoes')refreshUndoRestart();if(id==='admin')loadAdminProfiles();closeDrawer();if(part){document.getElementById(part).scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'}) }
 function openDrawer(){document.getElementById('drawer').classList.add('active');document.getElementById('overlay').classList.add('active')}function closeDrawer(){document.getElementById('drawer').classList.remove('active');document.getElementById('overlay').classList.remove('active')}function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){await refreshAfterReconnect();await reconcileDailyForge();renderDailyForgeStatus();renderDailyForgeHistory();showDailySummon(false)}});
 </script>
