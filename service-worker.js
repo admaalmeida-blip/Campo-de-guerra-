@@ -1,4 +1,4 @@
-const CACHE_NAME = "forja-v17-5";
+const CACHE_NAME = "forja-v17-6";
 // Mude o nome destes dois só quando um arquivo já publicado neles for alterado.
 const MEDIA_CACHE = "forja-midia-v1";
 const LIBS_CACHE = "forja-libs-10.12.5";
