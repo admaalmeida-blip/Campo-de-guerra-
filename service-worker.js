@@ -1,8 +1,8 @@
-const CACHE_NAME = "forja-v16-2";
+const CACHE_NAME = "forja-v17-0";
 // Mude o nome destes dois só quando um arquivo já publicado neles for alterado.
 const MEDIA_CACHE = "forja-midia-v1";
 const LIBS_CACHE = "forja-libs-10.12.5";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./exercicios.json", "./icon-192.png", "./icon-512.png"];
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./exercicios.json", "./icon-192.png", "./icon-512.png", "./assets/forja-f.webp"];
 const LIBS = ["app", "auth", "firestore"].map((n) => `https://www.gstatic.com/firebasejs/10.12.5/firebase-${n}.js`);
 const FONTS = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700;800&display=swap";
 
