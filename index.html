@@ -223,6 +223,17 @@
   .test-how{margin:0 0 14px;line-height:1.55}.test-warn{margin:0 0 14px;padding:12px 14px;border:1px solid var(--warn);border-radius:12px;font-size:14px;line-height:1.5}.test-clock{text-align:center;padding:16px;margin-bottom:16px;border:1px solid var(--borda);border-radius:16px}.test-clock span{color:var(--texto2);font-size:14px}.test-clock strong{display:block;font-family:'Bebas Neue';font-weight:400;font-size:84px;line-height:1.05;font-variant-numeric:tabular-nums;margin-bottom:8px}#test-msg:not(:empty){margin:0 0 12px}
   @media(max-width:760px){.test-grid{grid-template-columns:1fr;gap:12px}.week-tiles{gap:8px}.week-tiles .measure-tile{padding:14px 8px}.week-tiles .measure-tile strong{font-size:32px}.week-tiles .measure-tile em{font-size:12px}}
   .move-notice{margin:0 0 16px;padding:12px 14px;border:1px solid var(--borda);border-left:3px solid var(--acento);border-radius:12px;background:var(--card2);color:var(--texto2);font-size:13px;line-height:1.5}.move-notice strong{color:var(--texto)}
+  #workout-modal .modal-card{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:min(92vh,100%)}
+  .workout-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px}
+  .advance-bar{flex:none;display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--borda);background:var(--card)}
+  .advance-bar .btn{flex:1;min-height:52px;font-size:16px}
+  .advance-bar .rest-count{margin:0;min-width:68px;text-align:center;line-height:1}
+  .advance-bar.go{animation:rest-end .5s ease-in-out 6 alternate}
+  @keyframes rest-end{to{background:var(--azul2)}}
+  .advance-bar.go .rest-count{color:var(--texto)}
+  .timer-row{display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-bottom:14px}.timer-row .timer{margin:0;line-height:1}.timer-buttons{display:flex;gap:10px}
+  @media(max-width:700px){#workout-modal{padding:10px}.workout-scroll{padding:16px}.timer-row{justify-content:space-between}.timer-row .timer{font-size:46px}.timer-buttons .btn{padding:10px 14px}#workout-modal .exercise-demo-stage{min-height:0}#workout-modal .exercise-demo-media{height:165px}#workout-modal .flow-card{padding:12px}}
+  @media(prefers-reduced-motion:reduce){.advance-bar.go{animation:none;background:var(--azul2)}}
 </style>
 </head>
 <body class="mode-dark color-original">
@@ -483,7 +494,7 @@
 </div>
 
 <div class="modal" id="confirm-modal"><div class="modal-card" style="max-width:420px"><div class="modal-head"><h2 id="confirm-title">Iniciar treino?</h2><button class="icon-btn" onclick="closeModal('confirm-modal')" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="sub" id="confirm-text">Deseja iniciar treino?</p><div style="display:flex;gap:10px"><button class="btn primary full" onclick="startWorkoutConfirmed()">Sim</button><button class="btn full" onclick="closeModal('confirm-modal')">Não</button></div></div></div>
-<div class="modal" id="workout-modal"><div class="modal-card"><div class="modal-head"><h2 id="session-title">Treino</h2><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn small danger" onclick="cancelWorkout()">Cancelar</button><button class="btn small" onclick="finishWorkout(false)">Finalizar agora</button></div></div><div class="timer" id="timer">00:00</div><div id="session-progress" class="session-progress"><strong id="session-progress-text">0/0 séries concluídas</strong><div class="bar"><div class="fill" id="session-progress-fill"></div></div></div><div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px"><button class="btn primary" onclick="toggleTimer()" id="timer-btn"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> Play</button><button class="btn" onclick="resetTimer()">Reset</button></div><div id="flow-card" class="flow-card"><div id="exercise-demo-stage" class="exercise-demo-stage" aria-live="polite"><div class="exercise-demo-top"><span class="exercise-demo-label">Demonstração</span><span class="exercise-demo-muscle" id="exercise-demo-muscle"></span></div><div id="exercise-demo-content"></div></div><div class="flow-title" id="flow-title">Pronto para começar</div><div class="flow-info" id="flow-info">Faça a primeira série.</div><div id="flow-load"></div><div class="rest-count hidden" id="rest-count">60</div><button class="btn primary" id="advance-set-btn" onclick="advanceSeriesFlow()">Avançar para próxima série</button></div><div id="session-exercises"></div></div></div>
+<div class="modal" id="workout-modal"><div class="modal-card"><div class="workout-scroll"><div class="modal-head"><h2 id="session-title">Treino</h2><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn small danger" onclick="cancelWorkout()">Cancelar</button><button class="btn small" onclick="finishWorkout(false)">Finalizar agora</button></div></div><div class="timer-row"><div class="timer" id="timer">00:00</div><div class="timer-buttons"><button class="btn primary" onclick="toggleTimer()" id="timer-btn"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> Play</button><button class="btn" onclick="resetTimer()">Reset</button></div></div><div id="session-progress" class="session-progress"><strong id="session-progress-text">0/0 séries concluídas</strong><div class="bar"><div class="fill" id="session-progress-fill"></div></div></div><div id="flow-card" class="flow-card"><div id="exercise-demo-stage" class="exercise-demo-stage" aria-live="polite"><div class="exercise-demo-top"><span class="exercise-demo-label">Demonstração</span><span class="exercise-demo-muscle" id="exercise-demo-muscle"></span></div><div id="exercise-demo-content"></div></div><div class="flow-title" id="flow-title">Pronto para começar</div><div class="flow-info" id="flow-info">Faça a primeira série.</div><div id="flow-load"></div></div><div id="session-exercises"></div></div><div class="advance-bar" id="advance-bar"><div class="rest-count hidden" id="rest-count">60</div><button class="btn primary" id="advance-set-btn" onclick="advanceSeriesFlow()">Avançar série</button></div></div></div>
 <div class="modal" id="editor-modal">
   <div class="modal-card">
     <div class="modal-head">
@@ -1378,7 +1389,7 @@ let appAudio=null,screenLock=null;
 function wakeAudio(){try{appAudio=appAudio||new (window.AudioContext||window.webkitAudioContext)();appAudio.resume?.()?.catch?.(()=>{})}catch(_e){}}
 function beep(long){
   try{navigator.vibrate?.(long?[300,120,300]:120)}catch(_e){}
-  try{if(!appAudio)return;(long?[0,.35]:[0]).forEach(at=>{const o=appAudio.createOscillator(),g=appAudio.createGain(),t0=appAudio.currentTime+at;o.frequency.value=long?880:660;g.gain.value=.3;o.connect(g);g.connect(appAudio.destination);o.start(t0);o.stop(t0+.22)})}catch(_e){}
+  try{if(!appAudio)return;if(appAudio.state!=='running')appAudio.resume?.()?.catch?.(()=>{});(long?[0,.35]:[0]).forEach(at=>{const o=appAudio.createOscillator(),g=appAudio.createGain(),t0=appAudio.currentTime+at;o.frequency.value=long?880:660;g.gain.value=.3;o.connect(g);g.connect(appAudio.destination);o.start(t0);o.stop(t0+.22)})}catch(_e){}
 }
 async function holdScreen(on){
   try{if(!on){const l=screenLock;screenLock=null;await l?.release();return}
@@ -1600,8 +1611,8 @@ function updateFlowCard(){
   info.innerHTML=`<strong>${isCardio?'Tempo e intensidade':'Repetições/tempo'}:</strong> ${escapeHtml(e[2]||'10 reps')}<br><strong>Dica:</strong> ${escapeHtml(e[3]||'Execute com controle.')}`;
   const load=document.getElementById('flow-load');if(load.dataset.index!==String(cur.exerciseIndex)){load.dataset.index=cur.exerciseIndex;load.innerHTML=loadBox(e,cur.exerciseIndex)}
   renderActiveExerciseDemo(e);
-  if(sessionFlow.resting){adv.disabled=false;adv.textContent='Descansando '+restRemaining+'s — tocar para pular descanso';rest.classList.remove('hidden');rest.textContent=restRemaining+'s';}
-  else{adv.disabled=false;adv.textContent=isCardio?'Concluir cardio':(sessionFlow.current===sessionFlow.flat.length-1)?'Concluir última série':'Avançar para próxima série';rest.classList.add('hidden');}
+  if(sessionFlow.resting){adv.disabled=false;adv.textContent='Pular descanso';rest.classList.remove('hidden');rest.textContent=restRemaining+'s';}
+  else{adv.disabled=false;adv.textContent=isCardio?'Concluir cardio':(sessionFlow.current===sessionFlow.flat.length-1)?'Concluir última série':'Avançar série';rest.classList.add('hidden');}
 }
 function markCurrentSetDone(){
   let cur=sessionFlow?.flat?.[sessionFlow.current]; if(!cur)return false;
@@ -1611,14 +1622,21 @@ function markCurrentSetDone(){
   if(exercise){let dots=[...exercise.querySelectorAll('.set-dot')];let complete=dots.every(d=>d.classList.contains('done'));exercise.classList.toggle('done',complete);exercise.querySelector('.exercise-status').textContent=complete?'Exercício concluído':'Em andamento';}
   updateSessionProgress(); return true;
 }
-function startRest(end){restEnd=end;restRemaining=Math.max(1,Math.ceil((end-Date.now())/1000));sessionFlow.resting=true;clearInterval(restInt);restInt=setInterval(tickRest,500)}
+/* No silencioso o iPhone não toca nem vibra: a barra pisca para avisar também na tela. */
+let flashTimer=null;
+function flashRestEnd(){
+  const bar=document.getElementById('advance-bar'),rest=document.getElementById('rest-count');
+  rest.textContent='Bora!';rest.classList.remove('hidden');bar.classList.add('go');clearTimeout(flashTimer);
+  flashTimer=setTimeout(()=>{bar.classList.remove('go');if(!sessionFlow?.resting)rest.classList.add('hidden')},5000);
+}
+function startRest(end){clearTimeout(flashTimer);document.getElementById('advance-bar').classList.remove('go');restEnd=end;restRemaining=Math.max(1,Math.ceil((end-Date.now())/1000));sessionFlow.resting=true;clearInterval(restInt);restInt=setInterval(tickRest,500)}
 /* Pelo relógio do aparelho: o descanso acaba na hora certa mesmo se a tela apagou. */
 function tickRest(){
   if(!sessionFlow?.resting){clearInterval(restInt);restInt=null;return}
   const left=Math.ceil((restEnd-Date.now())/1000);
   if(left>0){if(left!==restRemaining){restRemaining=left;updateFlowCard()}return}
   clearInterval(restInt);restInt=null;restRemaining=0;sessionFlow.current++;sessionFlow.resting=false;
-  if(left>-10)beep(true);updateFlowCard();saveDraft();
+  updateFlowCard();saveDraft();if(left>-10){beep(true);flashRestEnd()}
 }
 function advanceSeriesFlow(){
   if(!sessionFlow)return;
