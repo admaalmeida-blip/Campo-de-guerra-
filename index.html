@@ -213,6 +213,7 @@
   .measure-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.measure-tile{text-align:center;font:inherit;color:var(--texto);border:1px solid var(--borda);border-radius:16px;background:var(--card);padding:16px;cursor:pointer;min-width:0}.measure-tile:hover,.measure-tile:focus-visible{border-color:var(--azul2);outline:none}.measure-tile span{display:block;font-size:14px;font-weight:700;color:var(--texto2)}.measure-tile strong{display:block;font-family:'Bebas Neue';font-weight:400;font-size:38px;line-height:1.15}.measure-tile strong.none{color:var(--texto2)}.measure-tile small{font:500 14px 'DM Sans';color:var(--texto2)}.measure-tile em{font-style:normal;font-size:13px;color:var(--texto2)}
   .goal-note{margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--texto2)}.body-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}.body-form .field{min-width:0}.body-form input{width:100%;min-width:0}.body-diff{font-size:13px;font-weight:400;color:var(--texto2);margin-left:6px}.body-more{margin-top:10px}.body-more{border-top:1px solid var(--borda);margin-top:16px;padding-top:4px}.body-more summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;color:var(--texto)}.body-more summary::-webkit-details-marker{display:none}.body-more summary:after{content:'+';font-size:26px;font-weight:400;line-height:1;color:var(--azul2)}.body-more[open] summary:after{content:'−'}#weight-msg:not(:empty),#measure-msg:not(:empty),#body-height-msg:not(:empty){margin:0 0 12px}
   @media(max-width:760px){.body-grid{grid-template-columns:1fr;gap:12px}.measure-tiles{grid-template-columns:1fr 1fr}}
+  .list-toggle{width:100%;min-height:56px;margin:4px 0 12px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font:700 15px 'DM Sans';color:var(--texto);background:var(--card);border:1px solid var(--borda);border-radius:16px;cursor:pointer}.list-toggle:after{content:'+';font-size:26px;font-weight:400;line-height:1;color:var(--azul2)}.list-toggle[aria-expanded=true]:after{content:'−'}.list-toggle:hover,.list-toggle:focus-visible{border-color:var(--azul2);outline:none}
   /* evolução */
   .week-dots{list-style:none;display:flex;justify-content:space-between;gap:4px;margin:20px 0 18px;padding:0}.week-dots li{flex:1;text-align:center;font-size:12px;color:var(--texto2)}.week-dots i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;box-sizing:border-box;border:2px solid var(--borda);font-style:normal;color:var(--texto2)}.week-dots .ico{width:16px;height:16px}.week-dots .ok i{background:var(--azul2);border-color:var(--azul2);color:#fff}.week-dots .plan i{border-color:var(--azul2)}.week-dots .off i{border-color:transparent}.week-dots .now span{color:var(--texto);font-weight:800}
   .week-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.tests-intro{margin:0 0 14px;color:var(--texto2);font-size:14px}.test-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.test-grid .card{margin:0;min-width:0;display:flex;flex-direction:column}.test-grid h2{margin:0;font-family:'DM Sans';font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--texto)}.test-grid .body-card-head{margin-bottom:4px}.test-sub{margin:0 0 14px;color:var(--texto2);font-size:14px}.test-card>.btn{margin-top:auto}.test-card .body-number,.test-card .waist-text{margin-bottom:16px}.body-number .better{color:var(--ok)}
@@ -408,11 +409,11 @@
   </section>
 
   <section id="tab-exercicios" class="tab-content">
-    <div class="screen-heading"><div><div class="screen-eyebrow">Biblioteca</div><h1>EXERCÍCIOS</h1><p class="sub">Toque em um exercício para ver como faz.</p></div><button class="btn primary" onclick="openExerciseForm()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Novo</button></div>
-    <input id="exercise-page-search" class="library-search" type="search" placeholder="Pesquisar exercício, músculo ou equipamento" oninput="renderExercisePage()" autocomplete="off" aria-label="Pesquisar exercício">
+    <div class="screen-heading"><div><div class="screen-eyebrow">Biblioteca</div><h1>EXERCÍCIOS</h1><p class="sub">Escolha um músculo ou pesquise pelo nome.</p></div><button class="btn primary" onclick="openExerciseForm()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Novo</button></div>
+    <input id="exercise-page-search" class="library-search" type="search" placeholder="Pesquisar exercício, músculo ou equipamento" oninput="exerciseListOpen(!!this.value.trim()||null)" autocomplete="off" aria-label="Pesquisar exercício">
     <div id="exercise-page-body" class="body-map"></div>
     <div id="exercise-page-groups" class="group-filter" role="group" aria-label="Filtrar por grupo muscular"></div>
-    <p id="exercise-page-count" class="sub" style="margin:4px 0 12px" aria-live="polite"></p>
+    <button type="button" id="exercise-page-count" class="list-toggle" aria-controls="exercise-page-list" onclick="exerciseListOpen()"></button>
     <div id="exercise-page-list" class="exercise-library-results"></div>
   </section>
 
@@ -1543,7 +1544,7 @@ function closeExerciseLibrary(){
   const modal=document.getElementById('exercise-library-modal'); if(modal)modal.classList.remove('active'); exerciseLibraryTargetRow=null; libraryPick=null;
 }
 const MUSCLE_GROUPS=['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraço','Quadríceps','Posterior','Glúteos','Adutores','Panturrilhas','Abdômen','Lombar','Pescoço','Cardio','Pliometria','Mobilidade','Futebol'];
-let exercisePageGroup='',libraryGroup='',editingExerciseId=null;
+let exercisePageOpen=false,exercisePageGroup='',libraryGroup='',editingExerciseId=null;
 function customToCatalog(x){return {id:x.id,name:x.name||'Exercício',aliases:[],group:x.group||'Peito',groups:[x.group||'Peito'],muscle:x.muscle||x.group||'',equipment:x.equipment||'Livre',series:x.series||'3',reps:x.reps||'10 reps',rest:normalizeRestValue(x.rest),tip:x.tip||'',demo:x.demo||'',preview:x.demo||'',custom:true}}
 function fullCatalog(){return [...exerciseCatalog,...(data.customExercises||[]).map(customToCatalog)]}
 async function loadExerciseCatalog(){
@@ -1571,9 +1572,10 @@ function renderExercisePage(){
   const box=document.getElementById('exercise-page-list');if(!box)return;
   const items=filterCatalog(document.getElementById('exercise-page-search').value,exercisePageGroup);
   renderBodyMap('exercise-page-body',exercisePageGroup,setExerciseGroup,'exercise-page-count');
-  document.getElementById('exercise-page-groups').innerHTML=groupChips(exercisePageGroup,'setExerciseGroup');
-  document.getElementById('exercise-page-count').textContent=items.length===1?'1 exercício':items.length+' exercícios';
-  box.innerHTML=items.length?items.map(x=>exerciseCard(x,'openExerciseDetail')).join(''):EXERCISE_EMPTY;
+  document.getElementById('exercise-page-groups').innerHTML=groupChips(exercisePageOpen||exercisePageGroup?exercisePageGroup:null,'pickExerciseGroup');
+  const count=document.getElementById('exercise-page-count'),filtered=exercisePageGroup||document.getElementById('exercise-page-search').value.trim(),n=items.length===1?'1 exercício':items.length+' exercícios';
+  count.textContent=exercisePageOpen||filtered?n:`Ver todos os ${n}`;count.setAttribute('aria-expanded',exercisePageOpen);
+  box.innerHTML=!exercisePageOpen?'':items.length?items.map(x=>exerciseCard(x,'openExerciseDetail')).join(''):EXERCISE_EMPTY;
 }
 const BODY_SHAPE='M100 56 L109 58 Q113 66 130 69 Q148 73 151 96 L158 148 Q170 172 171 200 Q174 214 167 218 Q159 216 158 201 Q147 178 143 152 L136 114 Q134 142 128 168 Q138 196 138 226 Q137 262 127 290 Q133 324 119 368 Q130 384 122 388 L105 388 Q103 380 107 368 Q101 330 106 290 Q101 250 100 214 Z';
 const BODY_MUSCLES={
@@ -1613,7 +1615,10 @@ function renderBodyMap(id,active,setGroup,listId){
   map.querySelector('.body-count').textContent=active?n+(n===1?' exercício':' exercícios'):'Arraste o boneco para o lado para girar.';
   map.querySelector('.body-clear').classList.toggle('hidden',!active);
 }
-function setExerciseGroup(g){exercisePageGroup=g;renderExercisePage()}
+/* A lista só aparece quando a pessoa busca, escolhe um músculo ou toca no "+". */
+function exerciseListOpen(open=!exercisePageOpen){exercisePageOpen=open??!!exercisePageGroup;renderExercisePage()}
+function setExerciseGroup(g){exercisePageGroup=g;exerciseListOpen(!!(g||document.getElementById('exercise-page-search').value.trim()))}
+function pickExerciseGroup(g){exercisePageGroup=g;exerciseListOpen(true)}
 function setLibraryGroup(g){libraryGroup=g;renderExerciseLibrary(document.getElementById('exercise-library-search').value)}
 function renderExerciseLibrary(query=''){
   const box=document.getElementById('exercise-library-results');if(!box)return;
@@ -1651,7 +1656,7 @@ async function saveCustomExercise(){
   try{
     await setDoc(doc(db,'users',user.uid,'customExercises',id),x);
     data.customExercises=(data.customExercises||[]).filter(e=>e.id!==id);data.customExercises.push(x);
-    closeModal('exercise-form-modal');renderExercisePage();renderExerciseLibrary(document.getElementById('exercise-library-search').value);
+    closeModal('exercise-form-modal');exerciseListOpen(true);renderExerciseLibrary(document.getElementById('exercise-library-search').value);
   }catch(e){msg.textContent='Não consegui salvar: '+friendly(e.code||e.message)}
 }
 const JOURNEY_COLS=['sessions','checkins','dailyCommitments'];
@@ -1717,7 +1722,7 @@ function renderEditorMuscles(){
 }
 document.getElementById('custom-exercise-rows').addEventListener('input',renderEditorMuscles);
 new MutationObserver(renderEditorMuscles).observe(document.getElementById('custom-exercise-rows'),{childList:true});
-Object.assign(window,{renderExercisePage,setExerciseGroup,setLibraryGroup,openExerciseDetail,openExerciseForm,saveCustomExercise,deleteCustomExercise});
+Object.assign(window,{renderExercisePage,exerciseListOpen,setExerciseGroup,pickExerciseGroup,setLibraryGroup,openExerciseDetail,openExerciseForm,saveCustomExercise,deleteCustomExercise});
 function updateExerciseRowLibraryState(row){
   if(!row)return; const item=getCatalogExercise(row.dataset.libraryId); const badge=row.querySelector('.library-badge');
   row.classList.toggle('library-linked',!!item); if(badge){badge.classList.toggle('hidden',!item);badge.textContent=item?item.group:'';}
@@ -2427,7 +2432,7 @@ async function importFullBackup(event){
 }
 async function changePassword(){let msg=document.getElementById('reset-msg');try{msg.className='';msg.textContent='';let cred=EmailAuthProvider.credential(val('reset-email'),val('reset-current'));await reauthenticateWithCredential(user,cred);await updatePassword(user,val('reset-new'));msg.className='oktxt';msg.textContent='Senha alterada com sucesso.'}catch(e){msg.className='error';msg.textContent='Erro: '+friendly(e.code)}}
 const BODY_PARTS={peso:'body-weight',medidas:'body-measures'};
-function switchTab(id){const part=BODY_PARTS[id];if(part)id='corpo';const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',corpo:'Corpo',diario:'Histórico de treinos',situacao:'Sua evolução',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')renderExercisePage();if(id==='situacao')renderEvolution();if(id==='configuracoes')refreshUndoRestart();if(id==='admin')loadAdminProfiles();closeDrawer();if(part){document.getElementById(part).scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'}) }
+function switchTab(id){const part=BODY_PARTS[id];if(part)id='corpo';const titles={progresso:'Início',treinos:'Treinos',alimentacao:'Alimentação',corpo:'Corpo',diario:'Histórico de treinos',situacao:'Sua evolução',exercicios:'Exercícios',objetivo:'Objetivo',configuracoes:'Configurações',admin:'Administrador'};currentTab=id;document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-target').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));let tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');let title=document.getElementById('current-screen-title');if(title)title.textContent=titles[id]||'FORJA';let more=document.querySelector('.bottom-nav-btn:last-child');if(more)more.classList.toggle('active',!['progresso','treinos','alimentacao','corpo'].includes(id));if(id==='objetivo'){renderGoalUI();renderDailyForgeHistory()}if(id==='exercicios')exerciseListOpen(!!(exercisePageGroup||document.getElementById('exercise-page-search').value.trim()));if(id==='situacao')renderEvolution();if(id==='configuracoes')refreshUndoRestart();if(id==='admin')loadAdminProfiles();closeDrawer();if(part){document.getElementById(part).scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'}) }
 function openDrawer(){document.getElementById('drawer').classList.add('active');document.getElementById('overlay').classList.add('active')}function closeDrawer(){document.getElementById('drawer').classList.remove('active');document.getElementById('overlay').classList.remove('active')}function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){await refreshAfterReconnect();await reconcileDailyForge();renderDailyForgeStatus();renderDailyForgeHistory();showDailySummon(false)}});
 </script>
