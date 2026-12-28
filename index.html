@@ -570,7 +570,7 @@
     <div id="import-msg" aria-live="polite"></div><button class="btn primary full" onclick="reviewImport()">Conferir treinos</button></div>
   <div id="import-step-2" class="hidden"><p class="sub" id="import-summary"></p><div id="import-review"></div>
     <div id="import-ignored" class="offline-notice hidden"></div><p class="sub" id="import-agenda-note" style="margin-top:14px"></p>
-    <label class="check-line" id="import-hide-line"><input type="checkbox" id="import-hide-ready" onchange="setImportHide(this.checked)"><span>Tirar os treinos prontos da lista e deixar só os meus. Dá para restaurar depois.</span></label>
+    <label class="check-line" id="import-hide-line"><input type="checkbox" id="import-hide-ready" onchange="setImportHide(this.checked)"><span>Tirar os treinos prontos da lista e deixar só os meus.</span></label>
     <div id="import-save-msg" aria-live="polite"></div><div class="workout-actions"><button class="btn" onclick="showImportStep(1)">Voltar ao texto</button><button class="btn primary" id="import-save" onclick="saveImportedWorkout()">Salvar treinos</button></div></div>
 </div></div>
 
@@ -867,7 +867,7 @@ window.login=async()=>{
   const box=document.getElementById('login-error');
   box.className='auth-error';box.textContent='';authBusy=true;let u=null;
   try{const email=val('login-email'),password=val('login-password');if(!email||!password)throw {code:'custom/login'};u=(await signInWithEmailAndPassword(auth,email,password)).user}
-  catch(e){box.className='auth-error';box.textContent='Erro ao entrar: '+friendly(e.code)+(['auth/invalid-credential','auth/user-not-found'].includes(e.code)?'. Se você não entra desde antes do Natal, crie sua conta de novo.':'')}
+  catch(e){box.className='auth-error';box.textContent='Erro ao entrar: '+friendly(e.code)}
   finally{authBusy=false}
   if(u)await enterApp(u);
 };
@@ -1010,7 +1010,7 @@ function dailyOutcomeMeta(status){
   const map={
     pending:{label:'MISSÃO PENDENTE',title:'A FORJA ESTÁ ESPERANDO',note:'O treino de hoje ainda precisa ser concluído.',icon:'flame',className:''},
     deferred:{label:'AINDA PENDENTE',title:'VOCÊ ADIOU. NÃO ABANDONOU.',note:'Conclua o treino antes das 23:59 para fechar o dia.',icon:'clock',className:''},
-    no_gym_pending:{label:'PLANO DE RESGATE',title:'TREINO EM CASA LIBERADO',note:'Sem academia não é sem treino. O circuito curto está disponível.',icon:'home',className:''},
+    no_gym_pending:{label:'PLANO DE RESGATE',title:'TREINO EM CASA LIBERADO',note:'Sem academia hoje? Faça o circuito curto em casa.',icon:'home',className:''},
     completed:{label:'MISSÃO CUMPRIDA',title:'FERRO BATIDO. DIA CONCLUÍDO.',note:'Treino finalizado e registrado na FORJA.',icon:'check',className:'done'},
     home_completed:{label:'MISSÃO CUMPRIDA EM CASA',title:'SEM ACADEMIA. SEM DESCULPA.',note:'O treino de resgate foi concluído.',icon:'check',className:'done'},
     sick:{label:'AUSÊNCIA ABONADA',title:'RECUPERE-SE E VOLTE MAIS FORTE.',note:'Doença registrada. Este dia não entra como falha.',icon:'cross',className:'excused'},
@@ -1075,7 +1075,7 @@ function scheduleDailyDeadline(){
 function renderDailyForgeStatus(){
   const box=document.getElementById('daily-forge-status');if(!box)return;
   const planned=getWorkoutForCalendarDate(new Date());
-  if(!planned){box.innerHTML=`<div class="card forge-status-card done"><div class="forge-status-copy"><div class="forge-status-label">RECUPERAÇÃO PROGRAMADA</div><div class="forge-status-title">HOJE É DIA DE DESCANSO.</div><div class="forge-status-note">Recuperar também faz parte da evolução. Amanhã a FORJA volta a chamar.</div></div><div class="forge-status-mark"><svg class="ico" aria-hidden="true"><use href="#i-rest"></use></svg></div></div>`;return;}
+  if(!planned){box.innerHTML=`<div class="card forge-status-card done"><div class="forge-status-copy"><div class="forge-status-label">RECUPERAÇÃO PROGRAMADA</div><div class="forge-status-title">HOJE É DIA DE DESCANSO.</div><div class="forge-status-note">Recuperar também faz parte da evolução.</div></div><div class="forge-status-mark"><svg class="ico" aria-hidden="true"><use href="#i-rest"></use></svg></div></div>`;return;}
   let current=dailyCommitmentFor(today());
   if((sessionForDate(today())||completedCheckinForDate(today()))&&(!current||!['completed','home_completed'].includes(current.status)))current={status:'completed'};
   const meta=dailyOutcomeMeta(current?.status||'pending');
@@ -2311,8 +2311,8 @@ async function hideReadyWorkouts(ids,ask){
   try{await saveProfileFields({hiddenWorkouts:[...new Set([...(data.hiddenWorkouts||[]),...ids])],...withoutWorkouts(ids)});renderWorkouts();buildCalendar();renderDailyForgeStatus()}
   catch(e){alert('Não consegui remover: '+friendly(e.code||e.message))}
 }
-function hideReadyWorkout(id){const w=allWorkouts().find(x=>x.id===id);if(w)hideReadyWorkouts([id],`Tirar "${w.name}" da lista? Você pode restaurar quando quiser.`)}
-function hideAllReady(){hideReadyWorkouts(readyWorkouts().map(w=>w.id),'Tirar todos os treinos prontos da lista? Você pode restaurar quando quiser.')}
+function hideReadyWorkout(id){const w=allWorkouts().find(x=>x.id===id);if(w)hideReadyWorkouts([id],`Tirar "${w.name}" da lista?`)}
+function hideAllReady(){hideReadyWorkouts(readyWorkouts().map(w=>w.id),'Tirar todos os treinos prontos da lista?')}
 async function restoreReadyWorkouts(){
   try{const ids=new Set(goalWorkouts().map(w=>w.id));await saveProfileFields({hiddenWorkouts:(data.hiddenWorkouts||[]).filter(id=>!ids.has(id))});document.getElementById('ready-panel').open=true;renderWorkouts();buildCalendar();renderDailyForgeStatus()}
   catch(e){alert('Não consegui restaurar: '+friendly(e.code||e.message))}
