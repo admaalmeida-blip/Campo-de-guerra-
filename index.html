@@ -1604,7 +1604,7 @@ function renderBody(){
   path.classList.toggle('hidden',!g);document.getElementById('body-note').textContent='';
   if(!g){box.innerHTML=`<h2>Seu IMC</h2><p class="sub">Falta ${!h&&!w?'seu peso e sua altura':h?'seu peso':'sua altura'} para mostrar quanto falta para o ideal.</p><button class="btn primary" onclick="${h?"openBodyForm('weight-modal','weight-value')":"openBodyForm('height-modal','body-height-input')"}">${h?'Anotar peso':'Colocar altura'}</button>`;return}
   const miss=g.lose||g.gain;
-  box.innerHTML=`${imcGauge(g.imc)}<div class="imc-head">${miss?`<strong>${kgText(miss)} kg ${g.lose?'acima':'abaixo'}</strong><p>da faixa de referência da OMS</p>`:'<strong>Dentro da faixa</strong><p>de referência da OMS</p>'}</div>`;
+  box.innerHTML=`${imcGauge(g.imc)}<div class="imc-head">${miss?`<strong>${miss<1.95?'Falta':'Faltam'} ${kgText(miss)} kg</strong><p>${g.lose?'':'a ganhar '}para chegar ao IMC ideal</p>`:'<strong>Você está no ideal</strong><p>Agora é manter.</p>'}</div>`;
   const stops=[['Hoje',w,'']];
   if(g.lose){if(g.step)stops.push(['1ª meta',w-g.step.kg,`−${kgText(g.step.kg)} kg`,`Sair da ${g.step.name}`]);stops.push(['Ideal',g.max,`−${kgText(g.lose)} kg`])}
   else if(g.gain)stops.push(['Ideal',g.min,`+${kgText(g.gain)} kg`]);
