@@ -243,6 +243,10 @@
   /* Com o teclado aberto, a janela ocupa só a parte visível da tela. */
   .keyboard .modal.active{top:var(--view-top,0px);bottom:auto;height:var(--view-h,100%);padding:8px 14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.72)}
   .keyboard .modal-card{max-height:100%}
+  /* No iPhone a janela começa abaixo do relógio, senão o sistema embaça o topo dela. */
+  .modal{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}.modal-card{max-height:min(92vh,100%)}
+  @media(max-width:700px){#workout-modal,#editor-modal,#exercise-library-modal{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+  .keyboard :is(.modal,#workout-modal).active{padding-top:calc(8px + max(0px,env(safe-area-inset-top) - var(--view-top,0px)));padding-bottom:8px}
   /* v20 — montar treino */
   .mine-new{margin:15px 0 14px}
   .modal,.modal-card,.workout-scroll{scrollbar-width:none}.modal::-webkit-scrollbar,.modal-card::-webkit-scrollbar,.workout-scroll::-webkit-scrollbar{display:none}
