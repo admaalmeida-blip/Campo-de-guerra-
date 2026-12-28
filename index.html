@@ -251,7 +251,7 @@
   .ex-text{flex:1;min-width:0}.ex-title,.ex-sum{display:block;overflow-wrap:anywhere}.ex-title{font-size:15px;line-height:1.3}.ex-sum{color:var(--texto2);font-size:13px;margin-top:3px}
   .ex-edit{display:none;padding:4px 12px 14px}.open .ex-edit{display:block}.ex-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ex-nums label{white-space:nowrap}.ex-nums input{padding-left:10px;padding-right:6px}
   .ex-actions{display:flex;gap:8px;margin-bottom:6px}.ex-actions .btn{min-height:44px}.ex-actions .danger{margin-left:auto}
-  .editor-empty{display:none;color:var(--texto2);text-align:center;padding:18px 10px}#custom-exercise-rows:empty+.editor-empty{display:block}
+  #editor-body{margin-bottom:12px}.editor-empty{display:none;color:var(--texto2);text-align:center;padding:18px 10px}#custom-exercise-rows:empty+.editor-empty{display:block}
   .editor-add{width:100%;min-height:52px;border-style:dashed;background:none;margin:2px 0 14px}
   #exercise-form-modal{z-index:102}#exercise-library-results{margin-top:12px}
   .adding .library-exercise-arrow{width:32px;height:32px;border-radius:50%;border:1px solid var(--borda);display:grid;place-items:center;font-size:0;color:var(--texto2)}.adding .library-exercise-arrow:before{content:'+';font-size:20px;line-height:1}
@@ -525,7 +525,8 @@
       </div>
       <div class="field"><label for="custom-name">Nome do treino</label><input id="custom-name" maxlength="80" autocomplete="off"></div>
       <div id="custom-exercise-rows"></div>
-      <p class="editor-empty">Escolha os exercícios. As séries e o descanso já vêm prontos.</p>
+      <p class="editor-empty">Toque em um músculo para escolher os exercícios. As séries e o descanso já vêm prontos.</p>
+      <div id="editor-body" class="body-map"></div>
       <button class="btn editor-add" type="button" onclick="openExerciseLibrary()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Adicionar exercícios</button>
       <details class="body-more hidden" id="editor-muscles-box"><summary>Músculos deste treino</summary><div id="editor-muscles" class="muscle-summary"></div></details>
       <details class="body-more" id="editor-more"><summary>Mais opções</summary>
@@ -1676,19 +1677,24 @@ function openWorkoutEditor(id=null){
       w.exercises.map(exerciseToArray).forEach(e=>addCustomExerciseRow({name:e[0],series:e[1],reps:e[2],tip:e[3],muscle:e[4],rest:e[5],libraryId:e[6]}));
     }
   }
+  renderEditorBody();turnBody(document.getElementById('editor-body'),false);
   ['editor-more','editor-muscles-box'].forEach(x=>document.getElementById(x).open=false);
   renderEditorMuscles();document.getElementById('editor-modal').classList.add('active');
   document.querySelector('#editor-modal .workout-scroll').scrollTop=0;
 }
 function escapeAttr(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function openExerciseLibrary(source=null,pick=null){
-  exerciseLibraryTargetRow=source?.closest?.('.exercise-form-row')||null;libraryPick=pick;libraryGroup='';
+function openExerciseLibrary(source=null,pick=null,group=''){
+  exerciseLibraryTargetRow=source?.closest?.('.exercise-form-row')||null;libraryPick=pick;libraryGroup=group;
   const modal=document.getElementById('exercise-library-modal'),adding=libraryAdding();
   document.getElementById('exercise-library-search').value='';document.getElementById('library-map').open=false;
   document.getElementById('library-title').textContent=adding?'ADICIONAR EXERCÍCIOS':'ESCOLHER EXERCÍCIO';
   modal.classList.toggle('adding',adding);document.getElementById('library-bar').classList.toggle('hidden',!adding);
   renderExerciseLibrary('');modal.classList.add('active');modal.querySelector('.workout-scroll').scrollTop=0;
+  const chips=document.getElementById('exercise-library-groups'),chip=chips.querySelector('.active');
+  chips.scrollLeft=chip&&group?chip.offsetLeft-chips.offsetLeft-(chips.clientWidth-chip.offsetWidth)/2:0;
 }
+/* No editor, tocar no músculo abre a lista já filtrada por ele. */
+function renderEditorBody(){renderBodyMap('editor-body','',g=>{if(g)openExerciseLibrary(null,null,g)})}
 /* Ao montar um treino, dá para marcar vários exercícios de uma vez. */
 function libraryAdding(){return !exerciseLibraryTargetRow&&!libraryPick}
 function editorRows(){return [...document.querySelectorAll('#custom-exercise-rows .exercise-form-row')]}
@@ -1755,7 +1761,7 @@ function renderBodyMap(id,active,setGroup,listId){
     map.dataset.ready='1';
     map.innerHTML=`<div class="body-stage"><div class="body-turner">${bodyFace('front')}${bodyFace('back')}</div></div><div class="body-info"><div class="body-side"></div><strong class="body-group"></strong><p class="body-count"></p><button type="button" class="btn small body-turn">${ico('turn')} <span></span></button><button type="button" class="btn small body-clear">Limpar</button></div>`;
     let startX=null,swiped=false;const stage=map.querySelector('.body-stage');
-    const pick=e=>{const m=e.target.closest('.body-muscle');if(!m)return;const g=m.dataset.group,off=map.dataset.active===g;setGroup(off?'':g);if(!off)setTimeout(()=>document.getElementById(listId).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),250)};
+    const pick=e=>{const m=e.target.closest('.body-muscle');if(!m)return;const g=m.dataset.group,off=map.dataset.active===g;setGroup(off?'':g);if(!off&&listId)setTimeout(()=>document.getElementById(listId).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),250)};
     stage.addEventListener('pointerdown',e=>{startX=e.clientX;swiped=false});
     stage.addEventListener('pointerup',e=>{if(startX!==null&&Math.abs(e.clientX-startX)>40){swiped=true;turnBody(map,!map.classList.contains('turned'))}startX=null});
     stage.addEventListener('pointercancel',()=>{startX=null});
