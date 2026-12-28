@@ -245,8 +245,8 @@ applyLetter();window.addEventListener('orientationchange',function(){setTimeout(
   .advance-bar.go{animation:rest-end .5s ease-in-out 6 alternate}
   @keyframes rest-end{to{background:var(--azul2)}}
   .advance-bar.go .rest-count{color:var(--texto)}
-  .timer-row{display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-bottom:14px}.timer-row .timer{margin:0;line-height:1}.timer-buttons{display:flex;gap:10px}
-  @media(max-width:700px){#workout-modal,#editor-modal,#exercise-library-modal{padding:10px}.workout-scroll{padding:16px}.library-search-wrap{top:-16px}.timer-row{justify-content:space-between}.timer-row .timer{font-size:46px}.timer-buttons .btn{padding:10px 14px}#workout-modal .exercise-demo-stage{min-height:0}#workout-modal .exercise-demo-media{height:165px}#workout-modal .flow-card{padding:12px}}
+  .timer-row{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:16px}.timer-row .timer{margin:0;line-height:1}.timer-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(280px,100%)}.timer-buttons .btn{justify-content:center;text-align:center}
+  @media(max-width:700px){#workout-modal,#editor-modal,#exercise-library-modal{padding:10px}.workout-scroll{padding:16px}.library-search-wrap{top:-16px}.timer-row .timer{font-size:56px}.timer-buttons .btn{padding:10px 14px}#workout-modal .exercise-demo-stage{min-height:0}#workout-modal .exercise-demo-media{height:165px}#workout-modal .flow-card{padding:12px}}
   @media(prefers-reduced-motion:reduce){.advance-bar.go{animation:none;background:var(--azul2)}}
   /* No iPhone o campo de data ignora a largura e estoura o cartão sem isto. */
   input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:49px;padding-top:0;padding-bottom:0;text-align:left}
