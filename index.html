@@ -195,7 +195,7 @@
   /* importar e agenda */
   #exercise-library-modal{z-index:101}.day-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}.day-card{border:1px solid var(--borda);border-radius:16px;background:var(--campo);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}.day-card.empty{border-style:dashed;border-color:rgba(var(--acento),.6)}.day-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.day-card-head strong{font-size:16px}.day-card-head span{font-size:12px;color:var(--texto2)}.day-card select,.import-item select{width:100%;min-width:0}.day-card-pics{display:flex;gap:6px}.day-card-pics img{width:44px;height:44px;border-radius:10px;background:#0B0E13;object-fit:contain}
   .import-day{border:1px solid var(--borda);border-radius:16px;padding:14px;margin-bottom:14px}.import-label{font-size:12px;color:var(--texto2)}.import-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}.import-item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--borda);border-radius:14px;background:var(--campo);padding:10px}.import-item.none,.import-item.near{border-color:rgba(var(--acento),.6)}.import-item .library-exercise-icon{width:52px;height:52px}.import-item .library-exercise-icon img{width:100%;height:100%;object-fit:contain}.import-item-main strong{display:block;overflow-wrap:anywhere}.import-status{font-size:12px;color:var(--texto2)}.import-item.none .import-status,.import-item.near .import-status{color:var(--azul2);font-weight:700}.import-item-edit{grid-column:1/-1;display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px}.import-item-edit label{font-size:12px;color:var(--texto2);min-width:0}.import-item-edit input{width:100%;margin-top:4px}.import-item select{grid-column:1/-1}
-  .check-line{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;margin:10px 0 14px;cursor:pointer;text-transform:none;letter-spacing:0}.check-line input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--azul2)}#ready-panel{margin-top:22px}
+  .check-line{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;margin:10px 0 14px;cursor:pointer;text-transform:none;letter-spacing:0}.check-line input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--azul2)}
   .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.cardio-btn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;text-align:left;border:1px dashed var(--borda);border-radius:14px;background:var(--campo);color:var(--texto);padding:12px 14px;font:inherit;font-size:14px;cursor:pointer}.cardio-btn.on{border-style:solid;border-color:rgba(var(--acento),.6)}.cardio-btn .ico{flex:0 0 auto;color:var(--azul2)}.cardio-btn small{display:block;color:var(--texto2);margin-top:2px}
   /* entrada */
   .auth-screen{--campo:#0E0F12;--borda:#2C2A29;--texto:#F6F1EC;--texto2:#B3A9A1;display:flex;justify-content:center;min-height:100vh;min-height:100dvh;padding:calc(24px + env(safe-area-inset-top)) 26px calc(28px + env(safe-area-inset-bottom));color:var(--texto);background:radial-gradient(420px 380px at 50% 250px,rgba(226,84,16,.22),transparent 74%),#050506}
@@ -244,7 +244,7 @@
   .keyboard .modal.active{top:var(--view-top,0px);bottom:auto;height:var(--view-h,100%);padding:8px 14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.72)}
   .keyboard .modal-card{max-height:100%}
   /* v20 — montar treino */
-  .my-head{display:flex;align-items:center;gap:12px;margin:28px 0 14px}.my-head .section-title{flex:1;margin:0}.my-head .btn{min-height:44px;flex:none}
+  .mine-new{margin:15px 0 14px}
   .exercise-form-row{border:1px solid var(--borda);border-radius:14px;background:var(--campo);margin-bottom:10px}
   .ex-open{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:0;background:none;color:var(--texto);font:inherit;text-align:left;cursor:pointer}.ex-go{color:var(--azul2);font-size:13px;font-weight:700}.ex-go:after{content:'Editar'}.open .ex-go:after{content:'Fechar'}
   .ex-pic{width:52px;height:52px;flex:none;border-radius:10px;background:#0B0E13;color:#94A3B8;display:grid;place-items:center;font-size:22px;overflow:hidden}.ex-pic img{width:100%;height:100%;object-fit:contain}
@@ -441,8 +441,8 @@
       <summary>Agenda, importar e objetivo</summary>
       <div class="manage-panel-body"><div class="workout-actions" style="margin-top:15px"><button class="btn" onclick="openImportWorkout()"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Importar treino</button><button class="btn" onclick="openGoalModal()"><svg class="ico" aria-hidden="true"><use href="#i-target"></use></svg> Objetivo</button><button class="btn" onclick="openScheduleModal()"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg> Agenda</button></div></div>
     </details>
-    <div id="my-workouts"><div class="my-head"><div class="section-title">MEUS TREINOS</div><button class="btn small" onclick="openWorkoutEditor()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Criar treino</button></div>
-    <div class="grid2" id="workout-list"></div></div>
+    <details class="manage-panel" id="mine-panel"><summary id="mine-summary">Meus treinos</summary><div class="manage-panel-body"><button class="btn full mine-new" onclick="openWorkoutEditor()"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Criar treino</button>
+    <div class="grid2" id="workout-list"></div></div></details>
     <details class="manage-panel" id="ready-panel"><summary id="ready-summary">Treinos prontos</summary><div class="manage-panel-body"><p class="sub" id="ready-note"></p><div class="workout-actions" id="ready-actions" style="margin-bottom:14px"></div><div class="grid2" id="ready-list"></div></div></details>
   </section>
 
@@ -1134,6 +1134,11 @@ function workoutLabelForDate(key,dateObj,checked){
 /* O calendário começa fechado; o aparelho lembra se a pessoa deixou aberto. */
 {const box=document.getElementById('calendar-box');try{box.open=localStorage.getItem('forja-calendario')==='1'}catch(_e){}
 box.addEventListener('toggle',()=>{try{localStorage.setItem('forja-calendario',box.open?'1':'0')}catch(_e){}})}
+/* Na aba Treinos só o treino de hoje fica à vista; as listas abrem no "+". */
+for(const id of ['mine-panel','ready-panel']){
+  const box=document.getElementById(id);try{box.open=localStorage.getItem('forja-'+id)==='1'}catch(_e){}
+  box.querySelector('summary').addEventListener('click',()=>setTimeout(()=>{try{localStorage.setItem('forja-'+id,box.open?'1':'0')}catch(_e){}}));
+}
 function buildCalendar(){let grid=document.getElementById('calendar-grid');grid.innerHTML='';let start=new Date((data.start||today())+'T00:00:00');let checked=data.checkins.map(x=>x.id);let months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];let days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];let cur=-1,row,section,d=new Date(start);for(let i=0;i<TOTAL_DAYS;i++){let key=toKey(d);if(d.getMonth()!==cur){cur=d.getMonth();let lab=document.createElement('div');lab.className='week-label';lab.textContent=months[cur]+' '+d.getFullYear();grid.appendChild(lab);let hdr=document.createElement('div');hdr.className='days-grid';days.forEach(x=>{let e=document.createElement('div');e.style.cssText='text-align:center;color:var(--texto2);font-size:10px;font-weight:900';e.textContent=x;hdr.appendChild(e)});grid.appendChild(hdr);section=document.createElement('div');grid.appendChild(section);row=document.createElement('div');row.className='days-grid';section.appendChild(row);for(let p=0;p<d.getDay();p++)row.appendChild(document.createElement('div'))}if(row.children.length===7){row=document.createElement('div');row.className='days-grid';section.appendChild(row)}let daily=dailyCommitmentFor(key),done=checked.includes(key)||['completed','home_completed'].includes(daily?.status);let failed=['lazy','excuse','auto_missed'].includes(daily?.status),excused=daily?.status==='sick';let label=failed?'Falta registrada':excused?'Doença · abonado':workoutLabelForDate(key,new Date(d),done);let isRest=!isTrainingDow(d.getDay());let cell=document.createElement('div');cell.className='day-cell';cell.innerHTML=`<div class="day-main">${done?ico('check'):failed?ico('close'):excused?ico('cross'):d.getDate()}</div>${label?`<div class="day-workout">${escapeHtml(label)}</div>`:''}`;if(done)cell.classList.add('checked');if(failed)cell.classList.add('forge-failed');if(excused)cell.classList.add('forge-excused');if(isRest&&!done)cell.classList.add('rest-day');if(key===today())cell.classList.add('today');if(key>today())cell.classList.add('future');row.appendChild(cell);d.setDate(d.getDate()+1)}}
 async function toggleDay(key){let exists=data.checkins.find(x=>x.id===key);if(exists){await deleteDoc(doc(db,'users',user.uid,'checkins',key));data.checkins=data.checkins.filter(x=>x.id!==key)}else{await setDoc(doc(db,'users',user.uid,'checkins',key),{date:key,createdAt:serverTimestamp()});data.checkins.push({id:key,date:key})}renderAll()}
 async function doCheckin(){let key=today();if(data.checkins.find(x=>x.id===key)){document.getElementById('checkin-msg').textContent='Hoje já está marcado. Missão cumprida.';return}document.getElementById('checkin-msg').textContent='O check-in só é liberado ao finalizar um treino.';showDailySummon(true)}
@@ -1438,6 +1443,7 @@ function renderWorkouts(){
   let items=allWorkouts();
   if(!items.length){
     const featured=document.getElementById('featured-workout');if(featured)featured.innerHTML='';document.getElementById('ready-list').innerHTML='';renderReadyPanel(0,goalWorkouts().length);
+    document.getElementById('mine-summary').textContent='Meus treinos (0)';document.getElementById('mine-panel').open=true;
     box.innerHTML=`<div class="card fullrow"><h2><span>SEM TREINOS NA LISTA</span></h2><p class="sub">Crie ou importe o seu treino, ou restaure os treinos prontos logo abaixo.</p><button class="btn primary" onclick="openImportWorkout()"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Importar treino</button></div>`;
     return;
   }
@@ -1445,11 +1451,10 @@ function renderWorkouts(){
   const featured=document.getElementById('featured-workout');
   if(featured&&todayWorkout)featured.innerHTML=todayCard(todayWorkout);
   const cardHtml=w=>{const isCustom=isCustomWorkoutId(w.id);return `<div class="workout-card"><h3>${escapeHtml(w.name)}</h3><strong>${escapeHtml(w.type||'')}</strong><div class="workout-actions"><button class="btn primary" onclick="askStartWorkout('${escapeAttr(w.id)}')"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> Iniciar</button></div><p class="sub">${escapeHtml(w.desc||'Treino personalizado.')}</p><div class="chips"><span class="chip">${(w.exercises||[]).length} ${(w.exercises||[]).length===1?'exercício':'exercícios'}</span>${isCustom?'<span class="chip">personalizado</span>':'<span class="chip">treino pronto</span>'}</div><div class="workout-actions"><button class="btn" onclick="openWorkoutEditor('${escapeAttr(w.id)}')">Editar</button>${isCustom?`<button class="btn danger" onclick="deleteWorkout('${escapeAttr(w.id)}')">Excluir</button>`:`<button class="btn" onclick="hideReadyWorkout('${escapeAttr(w.id)}')">Tirar da lista</button>`}</div>${cardioButton(w)}</div>`};
-  const mine=items.filter(w=>isCustomWorkoutId(w.id)),ready=items.filter(w=>!isCustomWorkoutId(w.id)),hidden=goalWorkouts().length-ready.length,panel=document.getElementById('ready-panel');
-  document.getElementById('my-workouts').classList.remove('hidden');
+  const mine=items.filter(w=>isCustomWorkoutId(w.id)),ready=items.filter(w=>!isCustomWorkoutId(w.id)),hidden=goalWorkouts().length-ready.length;
+  document.getElementById('mine-summary').textContent=`Meus treinos (${mine.length})`;
   box.innerHTML=mine.length?mine.map(cardHtml).join(''):'<div class="card fullrow"><p class="sub" style="margin:0">Você ainda não tem treinos seus. Crie, importe ou edite um treino pronto.</p></div>';
   document.getElementById('ready-list').innerHTML=ready.map(cardHtml).join('');renderReadyPanel(ready.length,hidden);
-  if(!panel.dataset.ready){panel.dataset.ready='1';panel.open=!mine.length}
 }
 function renderReadyPanel(shown,hidden){
   document.getElementById('ready-panel').classList.toggle('hidden',!shown&&!hidden);
@@ -1986,7 +1991,7 @@ async function saveCustomWorkout(){
       await saveProfileFields({hiddenWorkouts:[...new Set([...(data.hiddenWorkouts||[]),fromReady])],weekPlan:fullWeekPlan(Object.fromEntries(Object.entries(data.weekPlan||{}).map(([d,x])=>[d,swap(x)]))),workoutSequence:(data.workoutSequence||[]).map(swap),...(cardioOf(fromReady)?{workoutCardio:{...data.workoutCardio,[id]:cardioOf(fromReady)}}:{})});
     }
     editingWorkoutId=null;
-    closeModal('editor-modal');
+    closeModal('editor-modal');document.getElementById('mine-panel').open=true;
     renderWorkouts();buildCalendar();renderDailyForgeStatus();saveWorkoutMedia();
     alert(editingExistingCustom?'Treino atualizado com sucesso!':fromReady?'Treino salvo em Meus treinos, no lugar do treino pronto.':'Treino salvo em Meus treinos!');
   }catch(e){
@@ -2213,7 +2218,7 @@ async function saveImportedWorkout(){
     }
     if(importDraft.hideReady&&readyWorkouts().length){const kept=new Set(Object.values(fields.weekPlan||{}));fields.hiddenWorkouts=[...new Set([...(data.hiddenWorkouts||[]),...readyWorkouts().map(w=>w.id).filter(id=>!kept.has(id))])]}
     if(Object.keys(fields).length)await saveProfileFields(fields);
-    document.getElementById('import-text').value='';importDraft=null;closeModal('import-modal');
+    document.getElementById('import-text').value='';importDraft=null;closeModal('import-modal');document.getElementById('mine-panel').open=true;
     renderWorkouts();buildCalendar();renderDailyForgeStatus();saveWorkoutMedia();switchTab('treinos');
     alert(`${saved.length===1?'Treino importado':saved.length+' treinos importados'} com sucesso!`);
   }catch(e){console.error(e);msg.className='auth-error';msg.textContent='Não consegui salvar: '+friendly(e.code||e.message)}
