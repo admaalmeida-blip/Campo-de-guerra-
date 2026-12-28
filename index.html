@@ -624,11 +624,11 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential, deleteUser, sendPasswordResetEmail, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc as fsGetDoc, getDocFromCache, getDocFromServer, setDoc as setDocStrict, collection, collectionGroup, getDocs as fsGetDocs, getDocsFromCache, getDocsFromServer, deleteDoc as fsDeleteDoc, writeBatch, serverTimestamp, deleteField, waitForPendingWrites, terminate, clearIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, CACHE_SIZE_UNLIMITED, doc, getDoc as fsGetDoc, getDocFromCache, getDocFromServer, setDoc as setDocStrict, collection, collectionGroup, getDocs as fsGetDocs, getDocsFromCache, getDocsFromServer, deleteDoc as fsDeleteDoc, writeBatch, serverTimestamp, deleteField, waitForPendingWrites, terminate, clearIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 const firebaseConfig={apiKey:'AIzaSyDGtIwkxrS_aftR2pj40PPJZCSVwE6jla0',authDomain:'forja-treino-6abc8.firebaseapp.com',projectId:'forja-treino-6abc8',storageBucket:'forja-treino-6abc8.firebasestorage.app',messagingSenderId:'510652046854',appId:'1:510652046854:web:d022722c82519ac0f1ad87'};
 /* O nome 'forja' guarda o login de quem já está dentro: trocar desloga todo mundo. */
-const app=initializeApp(firebaseConfig,'forja'); const auth=getAuth(app); auth.languageCode='pt-BR'; const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const app=initializeApp(firebaseConfig,'forja'); const auth=getAuth(app); auth.languageCode='pt-BR'; const db=initializeFirestore(app,{localCache:persistentLocalCache({cacheSizeBytes:CACHE_SIZE_UNLIMITED,tabManager:persistentMultipleTabManager()})});
 /* Uso sem internet: leituras caem para a cópia do aparelho; gravações entram na fila do Firestore e sobem depois. */
 let noNetwork=false,offlineData=false,offlineNoticeTimer=null;
 const isOffline=()=>!navigator.onLine||noNetwork;
@@ -650,8 +650,78 @@ function queueWrite(p){
 }
 /* Durante a exclusão da conta nada pode ser gravado de novo. */
 let leaving=false;
-const setDoc=(...a)=>leaving?Promise.resolve():queueWrite(setDocStrict(...a));
-const deleteDoc=r=>leaving?Promise.resolve():queueWrite(fsDeleteDoc(r));
+const setDoc=(r,...a)=>leaving?Promise.resolve():queueWrite(syncedPath(r)?commitSynced([b=>b.set(r,...a)]):setDocStrict(r,...a));
+const deleteDoc=r=>leaving?Promise.resolve():queueWrite(syncedPath(r)?commitSynced([b=>b.delete(r)]):fsDeleteDoc(r));
+/* Economia de leituras: cada aparelho anota, junto com a gravação, o que mudou (users/{uid}/sync/{aparelho}).
+   Na abertura o app lê essas anotações e busca só os registros mudados por outros aparelhos. O resto vem da cópia local.
+   De tempos em tempos (FULL_EVERY) relê tudo, para corrigir qualquer diferença. */
+const SYNC_COLS=['checkins','meals','dietChecks','weights','measures','sessions','customWorkouts','dailyCommitments','customExercises'];
+const SYNC_LOG_MAX=150,SYNC_FETCH_MAX=60,DAY_MS=86400000;
+/* Até fevereiro ainda pode haver aparelho com a versão que não anota: relê tudo uma vez por dia. */
+const fullEvery=()=>Date.now()<Date.UTC(2027,1,1)?DAY_MS:7*DAY_MS;
+const syncKey=()=>'forja-sync-'+user.uid;let syncMemory=null;
+const newSync=()=>({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),seq:0,log:[],known:null,fullAt:0});
+function readSync(){
+  try{const x=JSON.parse(localStorage.getItem(syncKey()));if(x?.id&&Array.isArray(x.log)&&Number.isInteger(x.seq))return x}catch(e){}
+  return syncMemory?.uid===user.uid?syncMemory.state:newSync();
+}
+function saveSync(state){syncMemory={uid:user.uid,state};try{localStorage.setItem(syncKey(),JSON.stringify(state))}catch(e){}return state}
+const syncDoc=state=>({seq:state.seq,log:state.log,em:Date.now()});
+function syncedPath(r){const p=String(r?.path||'').split('/');return user&&p.length===4&&p[0]==='users'&&p[1]===user.uid&&SYNC_COLS.includes(p[2])?p[2]+'/'+p[3]:''}
+async function commitSynced(ops){
+  const b=writeBatch(db),paths=new Set(),note=r=>{const p=syncedPath(r);if(p)paths.add(p)};
+  ops.forEach(f=>f({set:(r,...a)=>{note(r);b.set(r,...a)},delete:r=>{note(r);b.delete(r)}}));
+  if(paths.size&&!leaving){
+    const s=readSync(),list=paths.size>SYNC_FETCH_MAX?['*']:[...paths];
+    list.forEach(p=>s.log.push(++s.seq+'|'+p));s.log=s.log.slice(-SYNC_LOG_MAX);saveSync(s);
+    b.set(doc(db,'users',user.uid,'sync',s.id),syncDoc(s),{merge:true});
+  }
+  return b.commit();
+}
+/* Celular trocado copia tudo, inclusive o código do aparelho: anotação que não é minha mostra que há dois com o mesmo código. */
+const syncClone=(state,mine)=>!!mine&&(mine.seq>state.seq||(!!mine.log?.length&&!state.log.includes(mine.log[mine.log.length-1])));
+/* Devolve o que buscar, ou null quando é preciso reler tudo. */
+function syncChanges(state,devices){
+  const paths=new Set(),known={};
+  for(const [id,d] of Object.entries(devices)){
+    if(!Number.isInteger(d.seq)||!Array.isArray(d.log))return null;
+    known[id]=d.seq;
+    if(id===state.id){if(syncClone(state,d))return null;continue}
+    const from=state.known[id]||0;
+    if(d.seq<from)return null;
+    const fresh=d.log.map(x=>{const i=String(x).indexOf('|');return [Number(x.slice(0,i)),x.slice(i+1)]}).filter(([n])=>n>from);
+    if(fresh.length!==d.seq-from||fresh.some(([,p])=>p==='*'))return null;
+    fresh.forEach(([,p])=>paths.add(p));
+  }
+  return paths.size>SYNC_FETCH_MAX?null:{paths:[...paths].filter(p=>SYNC_COLS.includes(p.split('/')[0])),known};
+}
+async function loadSynced(){
+  const uid=user.uid,at=(...p)=>doc(db,'users',uid,...p),cached=()=>Promise.all(SYNC_COLS.map(async c=>rows(await getDocsFromCache(collection(db,'users',uid,c)))));
+  const full=()=>Promise.all(SYNC_COLS.map(c=>loadCol(c)));
+  if(isOffline())return full();
+  let state=readSync(),age=Date.now()-state.fullAt,usable=!!state.known&&age>=0&&age<fullEvery();
+  /* A cópia local pode ter sido apagada pelo navegador: a marca da última releitura completa prova que ela existe. As outras gravações não refazem a marca. */
+  if(usable)try{usable=!!state.base&&(await getDocFromCache(at('sync',state.id))).data()?.base===state.base}catch(e){usable=false}
+  if(!usable&&state.known)saveSync({...state,known:null});
+  const snap=await getDocs(collection(db,'users',uid,'sync'));
+  if(offlineData)return full();
+  const devices=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));
+  const plan=usable?syncChanges(state,devices):null;
+  if(plan){
+    try{
+      await within(Promise.all(plan.paths.map(p=>getDocFromServer(at(...p.split('/'))))));
+      const out=await cached();saveSync({...readSync(),known:plan.known});return out;
+    }catch(e){console.warn('Mudanças não carregadas; relendo tudo:',e)}
+  }
+  const out=await full();
+  if(!offlineData){
+    let s=readSync();if(syncClone(s,devices[s.id]))s=newSync();s.base=Math.random().toString(36).slice(2);
+    saveSync({...s,known:Object.fromEntries(Object.entries(devices).map(([k,d])=>[k,d.seq||0])),fullAt:Date.now()});
+    queueWrite(setDocStrict(at('sync',s.id),{...syncDoc(s),base:s.base})).catch(()=>{});
+    Object.entries(devices).filter(([k,d])=>k!==s.id&&Date.now()-(d.em||0)>90*DAY_MS).forEach(([k])=>fsDeleteDoc(at('sync',k)).catch(()=>{}));
+  }
+  return out;
+}
 function showOfflineNotice(text){
   const el=document.getElementById('offline-notice');if(!el)return;clearTimeout(offlineNoticeTimer);
   el.textContent=text;
@@ -906,7 +976,7 @@ async function leaveDevice(){
   await clearDevice();location.reload();
 }
 async function clearDevice(){
-  try{Object.keys(localStorage).filter(k=>k.startsWith('forja-treino-')).forEach(k=>localStorage.removeItem(k))}catch(_e){}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('forja-treino-')||k.startsWith('forja-sync-')).forEach(k=>localStorage.removeItem(k))}catch(_e){}
   try{await terminate(db);await clearIndexedDbPersistence(db)}catch(e){console.warn('Cópia local não apagada:',e)}
 } window.switchTab=switchTab; window.doCheckin=doCheckin; window.saveMeal=saveMeal; window.deleteMeal=deleteMeal; window.setTodayMealDate=setTodayMealDate; window.renderMeals=renderMeals; window.openImportDiet=openImportDiet; window.fillDietTemplate=fillDietTemplate; window.copyDietTemplate=copyDietTemplate; window.saveImportedDiet=saveImportedDiet; window.toggleDietMeal=toggleDietMeal; window.saveWeight=saveWeight; window.saveBodyHeight=saveBodyHeight; window.saveMeasure=saveMeasure; window.changePassword=changePassword; window.openDrawer=openDrawer; window.closeDrawer=closeDrawer; window.askStartWorkout=askStartWorkout; window.startWorkoutConfirmed=startWorkoutConfirmed; window.toggleTimer=toggleTimer; window.resetTimer=resetTimer; window.finishWorkout=finishWorkout; window.cancelWorkout=cancelWorkout; window.toggleSet=toggleSet; window.openWorkoutEditor=openWorkoutEditor; window.addCustomExerciseRow=addCustomExerciseRow; window.removeCustomExerciseRow=removeCustomExerciseRow; window.advanceSeriesFlow=advanceSeriesFlow; window.openExerciseLibrary=openExerciseLibrary; window.closeExerciseLibrary=closeExerciseLibrary; window.renderExerciseLibrary=renderExerciseLibrary; window.selectExerciseFromLibrary=selectExerciseFromLibrary; window.handleExerciseNameEdit=handleExerciseNameEdit; window.openImportWorkout=openImportWorkout; window.saveImportedWorkout=saveImportedWorkout; window.fillWorkoutTemplate=fillWorkoutTemplate; window.copyWorkoutTemplate=copyWorkoutTemplate; window.savePhysicalProfile=savePhysicalProfile; window.loadAdminProfiles=loadAdminProfiles; window.exportFullBackup=exportFullBackup; window.exportDatabaseStructure=exportDatabaseStructure; window.importFullBackup=importFullBackup; window.toggleUserAccess=toggleUserAccess; window.openGoalModal=openGoalModal; window.openScheduleModal=openScheduleModal; window.toggleTrainingDay=toggleTrainingDay; window.saveTrainingSchedule=saveTrainingSchedule; window.saveGoal=saveGoal; window.saveCompleteProfile=saveCompleteProfile; window.saveCustomWorkout=saveCustomWorkout; window.deleteWorkout=deleteWorkout; window.closeModal=closeModal; window.startDailyWorkout=startDailyWorkout; window.deferDailySummon=deferDailySummon; window.chooseDailyOutcome=chooseDailyOutcome; window.openDailySummonFromStatus=openDailySummonFromStatus;
 
@@ -1106,8 +1176,8 @@ async function deleteAccount(){
   try{
     const mark=doc(db,'exclusoes',uid);
     if(!(await within(getDocFromServer(mark))).exists())await within(setDocStrict(mark,{em:serverTimestamp(),emailHash:await sha256(u.email.toLowerCase())}));
-    const cols=await within(Promise.all(USER_COLS.map(c=>getDocsFromServer(collection(db,'users',uid,c)))),30000);
-    await within(commitInBatches(cols.flatMap((snap,i)=>snap.docs.map(d=>b=>b.delete(doc(db,'users',uid,USER_COLS[i],d.id))))),60000);
+    const names=[...USER_COLS,'sync'],cols=await within(Promise.all(names.map(c=>getDocsFromServer(collection(db,'users',uid,c)))),30000);
+    await within(commitInBatches(cols.flatMap((snap,i)=>snap.docs.map(d=>b=>b.delete(doc(db,'users',uid,names[i],d.id))))),60000);
     await within(fsDeleteDoc(doc(db,'users',uid,'profile','main')));await within(fsDeleteDoc(doc(db,'users',uid)));
     await within(deleteUser(u));
   }catch(e){console.warn('Exclusão incompleta:',e);buttons.forEach(b=>b.disabled=false);return privacyMsg('delete-msg','Não terminamos de excluir. Digite a senha e toque em excluir de novo, ou escreva para '+PRIVACY_CONTACT+'.')}
@@ -1128,8 +1198,9 @@ async function filterImportedUser(u){
   }
 }
 Object.assign(window,{copyGuardianLetter,checkGuardian,setMinorAccess,acceptTerms,answerHealth,turnHealthOn,openHealthOff,confirmHealthOff,deleteBodyRow,saveName,downloadMyData,openDeleteAccount,deleteAccount,acceptCare});
-async function loadAll(){data.fitnessTests={};data.exerciseLoads={};let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=upgradeDiet(Array.isArray(data.dietPlan)?data.dietPlan:[])}const cols=['checkins','meals','dietChecks','weights','measures','sessions','customWorkouts','dailyCommitments'];const loaded=await Promise.all(cols.map(c=>loadCol(c)));cols.forEach((c,i)=>data[c]=loaded[i]);await loadExerciseCatalog();try{data.customExercises=await loadCol('customExercises')}catch(e){data.customExercises=[];console.warn('Exercícios próprios não carregados:',e)}if(!offlineData){await migrateCustomWorkoutRests();await syncUserRootDoc()}saveWorkoutMedia()}
-async function loadCol(name,strict=false){let snap=await (strict?getDocsFromServer:getDocs)(collection(db,'users',user.uid,name));return snap.docs.map(d=>({id:d.id,...d.data()}))}
+async function loadAll(){data.fitnessTests={};data.exerciseLoads={};let prof=await getDoc(ref(['profile','main']));if(!prof.exists()){data.start=today();await setDoc(ref(['profile','main']),{start:data.start,bestStreak:0,createdAt:serverTimestamp()},{merge:true});}else{Object.assign(data,prof.data());data.height=data.height?Number(data.height):null;data.initialWeight=data.initialWeight?Number(data.initialWeight):null;data.level=data.level||'iniciante';data.appearanceMode=data.appearanceMode||'dark';data.colorTheme=data.colorTheme||'original';data.trainingDays=Array.isArray(data.trainingDays)&&data.trainingDays.length?data.trainingDays:[1,2,3,4,5];data.workoutSequence=Array.isArray(data.workoutSequence)?data.workoutSequence:[];data.dietPlan=upgradeDiet(Array.isArray(data.dietPlan)?data.dietPlan:[])}const loaded=await loadSynced();SYNC_COLS.forEach((c,i)=>data[c]=loaded[i]);await loadExerciseCatalog();if(!offlineData){await migrateCustomWorkoutRests();await syncUserRootDoc()}saveWorkoutMedia()}
+const rows=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
+async function loadCol(name,strict=false){let snap=await (strict?getDocsFromServer:getDocs)(collection(db,'users',user.uid,name));return rows(snap)}
 async function saveProfile(){let payload={start:data.start||today(),bestStreak:data.bestStreak||0,goalNote:data.goalNote||'',name:data.name||'',level:data.level||'iniciante',appearanceMode:data.appearanceMode||'dark',colorTheme:data.colorTheme||'original',trainingDays:Array.isArray(data.trainingDays)?data.trainingDays:[1,2,3,4,5],workoutSequence:Array.isArray(data.workoutSequence)?data.workoutSequence:[],updatedAt:serverTimestamp()};if(data.goal)payload.goal=data.goal;if(dietOn())payload.dietPlan=Array.isArray(data.dietPlan)?data.dietPlan:[];if(healthOn()){if(data.height)payload.height=Number(data.height);if(data.initialWeight)payload.initialWeight=Number(data.initialWeight)}await setDoc(ref(['profile','main']),payload,{merge:true});await syncUserRootDoc()}
 function val(id){return document.getElementById(id).value.trim()} function num(id){return Number(document.getElementById(id).value)||0} function today(){let d=new Date();return toKey(d)} function toKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')} function brDate(s){return (s||'').split('-').reverse().join('/')} function friendly(c){return ({'auth/invalid-credential':'e-mail ou senha inválidos','auth/wrong-password':'senha atual incorreta','auth/weak-password':'senha muito fraca','auth/email-already-in-use':'esse e-mail já está cadastrado','auth/invalid-email':'e-mail inválido','auth/too-many-requests':'muitas tentativas; aguarde alguns minutos','auth/network-request-failed':'falha de conexão','custom/login':'digite o e-mail e a senha','custom/missing':'preencha nome, e-mail e senha','custom/age':'escolha a sua idade','custom/minor':'novos cadastros só para maiores de 18 anos','custom/guardian':'digite o e-mail do seu responsável','custom/guardian-same':'o e-mail do responsável precisa ser diferente do seu','custom/terms':'marque a caixa para criar a conta','custom/passwords':'preencha a senha atual e a nova','custom/short':'a senha precisa de pelo menos 8 caracteres e 1 especial, como ! @ ou #','auth/missing-password':'digite a senha','auth/user-not-found':'não achei conta com esse e-mail'})[c]||c}
 
@@ -2074,7 +2145,7 @@ async function saveCustomExercise(){
 }
 const JOURNEY_COLS=['sessions','checkins','dailyCommitments'];
 let lastArchive=null;
-async function commitInBatches(ops){for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}}
+async function commitInBatches(ops){for(let i=0;i<ops.length;i+=400)await commitSynced(ops.slice(i,i+400))}
 async function refreshUndoRestart(){
   try{lastArchive=(await loadCol('historicosArquivados')).filter(x=>!x.restored).sort((a,b)=>b.id.localeCompare(a.id))[0]||null}catch(e){lastArchive=null}
   document.getElementById('undo-restart-btn').classList.toggle('hidden',!lastArchive);
@@ -2848,6 +2919,7 @@ async function importFullBackup(event){
           await setDocStrict(doc(db,'users',u.uid,colName,item.id),item.data,{merge:true});
         }
       }
+      const seq=Date.now();await setDocStrict(doc(db,'users',u.uid,'sync','restauro'),{seq,log:[seq+'|*'],em:seq});
     }
     if(msg)msg.textContent='Backup importado com sucesso.';
     await loadAdminProfiles();
