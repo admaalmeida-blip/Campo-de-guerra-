@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>FORJA — Construindo sua melhor versão</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#D85A12">
@@ -159,7 +159,7 @@
   .summon-card{background:var(--card)}
   /* v13.1 — celular: campos com 16px evitam o zoom automático; menu fechado não alarga a página */
   html,body{max-width:100%;overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
-  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{touch-action:pan-x pan-y}
   input,select,textarea,.library-search{font-size:16px;min-width:0}
   button,a,summary{touch-action:manipulation}
   .drawer{right:0;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility .25s}.drawer.active{transform:none;visibility:visible}
@@ -742,6 +742,8 @@ async function refreshAfterReconnect(){
   }catch(e){offlineData=true;console.warn('Ainda sem atualizar:',e)}
   finally{refreshing=false}
 }
+/* O Safari ignora o user-scalable=no; o zoom de pinça é travado aqui. */
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 window.addEventListener('offline',()=>{offlineData=true});
 window.addEventListener('online',()=>{noNetwork=false;refreshAfterReconnect()});
 setInterval(refreshAfterReconnect,30000);
